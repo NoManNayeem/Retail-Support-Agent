@@ -1,0 +1,26 @@
+# Everything runs locally with: docker compose up --build
+services:
+  db:
+    image: postgres:17-alpine
+    environment: {POSTGRES_USER: owner, POSTGRES_PASSWORD: owner, POSTGRES_DB: support}
+    ports: ["127.0.0.1:5433:5432"]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U owner -d support"], interval: 2s, retries: 30}
+  payments:
+    build: .
+    command: ["python", "-I", "data/pack/mock_payments.py"]
+    environment: {PORT: "9000"}
+    ports: ["127.0.0.1:9000:9000"]
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on: {db: {condition: service_healthy}, payments: {condition: service_started}}
+    env_file: [{path: .env, required: false}]
+    environment:
+      DATABASE_URL: postgresql://owner:owner@db:5432/support
+      APP_DB_PASSWORD: local-app-password
+      PAYMENTS_URL: http://payments:9000
+      SESSION_SECRET: local-only-secret
+      STAFF_USERS: "ops:ops-local:admin:aurora|bytekart|greenleaf;rina:rina-local:approver:aurora|bytekart;karim:karim-local:approver:aurora"
+      COOKIE_SECURE: "0"
+      PORT: "8000"
+    ports: ["127.0.0.1:8000:8000"]

@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+*.tfstate*
+.terraform/
+docs/private/
+docs/*.pdf
+docs/*.zip
+media/raw/
