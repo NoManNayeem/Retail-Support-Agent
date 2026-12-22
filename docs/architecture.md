@@ -17,11 +17,11 @@ A small, cheap model does all reading and most answers. A stronger one is called
 
 | Monthly, 30 million messages | Estimate, USD |
 |---|---|
-| Small model, @@MODEL_LINE@@ | @@MODEL_USD@@ |
+| Small model, 862 tokens in and 53 out per message | 3,400 |
 | Stronger model on 5% of messages (about USD 0.004 each) | 6,000 |
 | Ten cells: database with a standby, workers, queue | 9,000 |
 | Logs, monitoring, backups, network | 3,000 |
-| **Total** | **@@TOTAL_USD@@, about USD @@PER@@ per message** |
+| **Total** | **21,400, about USD 0.0007 per message** |
 
 The model line uses token counts measured in our evaluation. The rest are my planning estimates and need a quote. Channel fees (such as WhatsApp) are extra and may exceed all of this.
 

@@ -17,6 +17,7 @@ from datetime import timedelta
 from psycopg.types.json import Jsonb
 
 from app import db, policy
+from app.brands import NAMES as BRANDS
 from app.config import settings
 from app.db import one, rows
 from app.llm import rules as rule_reader
@@ -24,7 +25,6 @@ from app.models import EventIn, Intent, PhotoCheck, Understanding
 from app.replies import say
 
 log = logging.getLogger("agent")
-BRANDS = {"aurora": "Aurora", "bytekart": "ByteKart", "greenleaf": "GreenLeaf"}
 CHANGES = {"cancel", "do_not_cancel", "address_change"}
 # a later message of these kinds, about the same order, replaces an earlier request
 REPLACES = {"cancel": {"do_not_cancel", "address_change"}, "address_change": {"address_change", "cancel"}}

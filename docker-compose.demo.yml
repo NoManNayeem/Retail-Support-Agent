@@ -1,0 +1,9 @@
+# A second, separate stack with neutral shop names, for demos and recordings:
+#   docker compose -p demo -f docker-compose.yml -f docker-compose.demo.yml up --build --wait
+services:
+  db: {ports: !override ["127.0.0.1:5533:5432"]}
+  payments: {ports: !override ["127.0.0.1:9100:9000"]}
+  app:
+    ports: !override ["127.0.0.1:8100:8000"]
+    environment:
+      BRAND_LABELS: '{"aurora": "Fashion Shop", "bytekart": "Electronics Shop", "greenleaf": "Grocery Shop"}'

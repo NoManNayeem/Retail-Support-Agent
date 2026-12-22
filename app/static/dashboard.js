@@ -20,7 +20,7 @@ for (const box of document.querySelectorAll("[data-chart]")) {
   svg.append(el("text", { x: L, y: H - 8 }, label(times[0]))); if (t1 > t0) svg.append(el("text", { x: W - R, y: H - 8, "text-anchor": "end" }, label(times.at(-1))));
   data.brands.forEach((b, i) => {
     const pts = data.rows.filter(r => r.brand === b);
-    if (pts.length > 1) svg.append(el("polyline", { points: pts.map(r => `${x(r.at)},${y(r[key] * scale)}`).join(" "), class: `line s${i + 1}` }));
+    if (pts.length > 1) svg.append(el("polyline", { points: pts.map(r => `${x(r.at)},${y(r[key] * scale)}`).join(" "), class: `line s${i + 1}`, pathLength: 1 }));
     if (pts.length) { const r = pts.at(-1); svg.append(el("circle", { cx: x(r.at), cy: y(r[key] * scale), r: 4.5, class: `end s${i + 1}` })); }
   });
   const cross = el("line", { y1: T, y2: H - B, class: "cross", visibility: "hidden" }), tip = document.createElement("div");
@@ -29,7 +29,7 @@ for (const box of document.querySelectorAll("[data-chart]")) {
     const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width;
     const t = times.reduce((a, b) => Math.abs(x(b) - px) < Math.abs(x(a) - px) ? b : a);
     cross.setAttribute("x1", x(t)); cross.setAttribute("x2", x(t)); cross.setAttribute("visibility", "visible");
-    tip.textContent = [label(t), ...data.rows.filter(q => q.at === t).map(q => `${q.brand}: ${fmt(q[key] * scale)} (${q.n} messages)`)].join("\n");
+    tip.textContent = [label(t), ...data.rows.filter(q => q.at === t).map(q => `${data.names[q.brand]}: ${fmt(q[key] * scale)} (${q.n} messages)`)].join("\n");
     tip.hidden = false; tip.style.left = Math.min(x(t) / W * 100, 60) + "%";
   });
   svg.addEventListener("pointerleave", () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });

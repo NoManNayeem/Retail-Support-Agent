@@ -18,6 +18,7 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app import dashboard, db, staff
+from app.brands import ICONS
 from app.config import settings
 from app.db import one, rows
 from app.llm.chain import Brain
@@ -147,7 +148,7 @@ def settings_version() -> str:
 
 # ---------- sign in ----------
 def page(request, name, user=None, status=200, **kw):
-    return pages.TemplateResponse(request, name, {"user": user, "brands": BRANDS, **kw}, status_code=status)
+    return pages.TemplateResponse(request, name, {"user": user, "brands": BRANDS, "brand_icons": ICONS, **kw}, status_code=status)
 
 
 @app.get("/", include_in_schema=False)

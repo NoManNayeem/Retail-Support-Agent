@@ -4,11 +4,11 @@ import logging
 import httpx
 
 from app import db
+from app.brands import NAMES
 from app.config import settings
 from app.db import rows
 
 log = logging.getLogger("alerts")
-NAMES = {"aurora": "Aurora", "bytekart": "ByteKart", "greenleaf": "GreenLeaf"}
 BRANDS = list(NAMES)
 LIMITS = {"cost_usd": 0.005, "p95_ms": 12000, "failed_calls": 0.10, "rules_share": 0.05, "approval_hours": 4, "paying_minutes": 10}
 _sent: set[tuple] = set()

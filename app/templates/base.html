@@ -1,4 +1,11 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}Support desk{% endblock %}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/static/style.css"></head><body>
-{% if user %}<header><strong>Support desk</strong>{% for href,name in [('/approvals','Refunds'),('/audit','Messages'),('/dashboard','Dashboard'),('/demo','Try it'),('/policies','Policies')] %}<a href="{{href}}" class="{{'on' if request.url.path.startswith(href)}}">{{name}}</a>{% endfor %}
-<form method="post" action="/logout"><span class="soft">{{user.name}} ({{user.role}}: {{user.brands|join(', ')}})</span> <button>Sign out</button></form></header>{% endif %}
-<main>{% if msg %}<div class="msg" role="status">{{msg}}</div>{% endif %}{% block main %}{% endblock %}</main></body></html>
+{% import "_ui.html" as ui with context %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Support desk{% endblock %}</title>
+<link rel="icon" href="/static/favicon.svg"><link rel="preload" href="/static/fonts/geist.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/static/style.css"></head>
+<body>{% if user %}<div class="shell">
+<header class="side"><div class="mark"><b>{{ui.icon('shield-check')}}</b>Support desk</div>
+<nav aria-label="Main">{% for href,name,ic in [('/approvals','Refunds','banknote'),('/audit','Messages','messages-square'),('/dashboard','Dashboard','layout-dashboard'),('/demo','Try it','send'),('/policies','Policies','scale')] %}<a href="{{href}}" {% if request.url.path.startswith(href) %}class="on" aria-current="page"{% endif %}>{{ui.icon(ic)}}{{name}}</a>{% endfor %}</nav>
+<div class="me"><span class="av" aria-hidden="true">{{user.name[:2]}}</span><div>{{user.name}}<small>{{user.role}}, {{user.brands|length}} {{'shop' if user.brands|length==1 else 'shops'}}</small></div><form method="post" action="/logout"><button aria-label="Sign out" title="Sign out">{{ui.icon('log-out')}}</button></form></div></header>
+<main>{% block main %}{% endblock %}</main></div>
+{% if msg %}<div class="toast" role="status">{{ui.icon('circle-alert' if 'nothing' in msg or 'Enter' in msg or 'Not' in msg else 'circle-check')}}{{msg}}</div>{% endif %}
+{% else %}{% block bare %}{% endblock %}{% endif %}<script src="/static/live.js" defer></script></body></html>

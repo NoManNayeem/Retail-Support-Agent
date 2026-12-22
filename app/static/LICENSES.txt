@@ -1,0 +1,4 @@
+Bundled assets and their licences
+
+Icons: Lucide, ISC licence, https://lucide.dev
+Fonts: Geist and Geist Mono (Vercel), Anek Bangla (Ek Type), SIL Open Font License 1.1
