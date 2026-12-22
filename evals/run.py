@@ -33,7 +33,33 @@ def load_env():
             os.environ.setdefault(k.strip(), v.strip().strip("'\""))
 
 
-def check(case, out, sql, tenant_of, owned):
+def throwaway(prefix: str):
+    """A fresh loaded database for one run. Returns (sql function, function that deletes the database)."""
+    owner = os.environ.get("TEST_OWNER_URL", "postgresql://owner:owner@localhost:5433")
+    name = f"{prefix}_{uuid.uuid4().hex[:8]}"
+    os.environ.update(DATABASE_URL=f"{owner}/{name}", APP_DB_PASSWORD="local-app-password", SESSION_SECRET="eval", ORDER_WAIT_S="0.5", PER_CUSTOMER_PER_MINUTE="10000", DAILY_LLM_USD_PER_BRAND="50")
+    from ingest.load import load, migrate
+    admin = psycopg.connect(f"{owner}/postgres", autocommit=True)
+    admin.execute("SELECT pg_advisory_lock(77)")
+    admin.execute(f"CREATE DATABASE {name}")
+    with psycopg.connect(os.environ["DATABASE_URL"]) as c:
+        migrate(c)
+        load(c)
+    admin.execute("SELECT pg_advisory_unlock(77)")
+    con = psycopg.connect(os.environ["DATABASE_URL"], autocommit=True, row_factory=dict_row)
+
+    def sql(q, *p):
+        cur = con.execute(q, p)
+        return cur.fetchall() if cur.description else None
+
+    def drop():
+        con.close()
+        admin.execute(f"DROP DATABASE {name} WITH (FORCE)")
+        admin.close()
+    return sql, drop
+
+
+def check(case, out, sql, owned):
     """Return the list of broken expectations."""
     e, bad = case["expect"], []
     replies = [o["reply"] for o in out]
@@ -72,42 +98,27 @@ def check(case, out, sql, tenant_of, owned):
 
 async def main(a) -> int:
     load_env()
-    owner = os.environ.get("TEST_OWNER_URL", "postgresql://owner:owner@localhost:5433")
-    name = f"eval_{uuid.uuid4().hex[:8]}"
-    os.environ.update(DATABASE_URL=f"{owner}/{name}", APP_DB_PASSWORD="local-app-password", SESSION_SECRET="eval", ORDER_WAIT_S="0.5", PER_CUSTOMER_PER_MINUTE="10000", DAILY_LLM_USD_PER_BRAND="50")
     if a.only:
         os.environ["DISABLE_PROVIDERS"] = ",".join({"openai", "groq", "anthropic"} - {a.only})
-    from ingest.load import load, migrate
-    admin = psycopg.connect(f"{owner}/postgres", autocommit=True)
-    admin.execute("SELECT pg_advisory_lock(77)")
-    admin.execute(f"CREATE DATABASE {name}")
-    with psycopg.connect(os.environ["DATABASE_URL"]) as c:
-        migrate(c)
-        load(c)
-    admin.execute("SELECT pg_advisory_unlock(77)")
+    sql, drop = throwaway("eval")
     from app import db
     from app.llm import chain, prompts
     from app.models import EventIn
     from app.process import Processor
-    from evals.cases import CASES
+    from evals.cases import CASES, regressions
     from ingest.clean import normalise_phone
 
-    con = psycopg.connect(os.environ["DATABASE_URL"], autocommit=True, row_factory=dict_row)
-    def sql(q, *p):
-        cur = con.execute(q, p)
-        return cur.fetchall() if cur.description else None
     await db.pool.open(wait=True)
     p = Processor(chain.Brain())
     if not any(x.usable for x in p.brain.providers):
         print("No model key is set. The evaluation measures real models, so it will not run without one.")
         await db.pool.close()
-        con.close()
-        admin.execute(f"DROP DATABASE {name} WITH (FORCE)")
+        drop()
         return 2
     for x in p.brain.providers:
         x.timeout *= a.patience
     original = {(o["tenant"], o["order_id"]): o["status"] for o in sql("SELECT tenant, order_id, status FROM orders")}
-    chosen = [c for c in CASES if not a.case or c["id"].startswith(a.case)]
+    chosen = [c for c in CASES + regressions() if not a.case or c["id"].startswith(a.case)]
     results, began = [], time.monotonic()
 
     async def one_case(c, rnd):
@@ -117,7 +128,7 @@ async def main(a) -> int:
             phone = normalise_phone(ev.from_)
             out.append(await p.handle(ev, phone))
         owned = {o["order_id"] for m in c["messages"] for o in sql("SELECT order_id FROM orders WHERE tenant=%s AND phone=%s", m["tenant"], normalise_phone(m["from"]))}
-        bad = check(c, out, sql, None, owned)
+        bad = check(c, out, sql, owned)
         results.append({"id": c["id"], "kind": c["kind"], "held_out": c["held_out"], "round": rnd, "ok": not bad, "problems": bad, "replies": [o["reply"] for o in out],
                         "actions": [o["actions"] for o in out], "read_by": [o["read_by"] for o in out], "ms": [o["latency_ms"] for o in out], "usd": [o["cost_usd"] for o in out]})
 
@@ -142,8 +153,7 @@ async def main(a) -> int:
         await lane(shared)
     calls = sql("SELECT provider, model, purpose, count(*) AS n, count(*) FILTER (WHERE ok) AS ok, sum(tokens_in)::int AS tin, sum(tokens_out)::int AS tout, sum(cost_usd)::float8 AS usd FROM llm_calls GROUP BY 1,2,3 ORDER BY 1,3")
     await db.pool.close()
-    con.close()
-    admin.execute(f"DROP DATABASE {name} WITH (FORCE)")
+    drop()
 
     n, passed = len(results), sum(r["ok"] for r in results)
     ms = sorted(x for r in results for x in r["ms"])

@@ -13,10 +13,11 @@ from fastapi import Depends, FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from markupsafe import Markup
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from app import db, staff
+from app import dashboard, db, staff
 from app.config import settings
 from app.db import one, rows
 from app.llm.chain import Brain
@@ -33,6 +34,8 @@ HERE = Path(__file__).parent
 pages = Jinja2Templates(HERE / "templates")
 pages.env.filters["when"] = lambda d: d.astimezone(DHAKA).strftime("%d %b, %H:%M:%S") if d else "-"
 pages.env.filters["pretty"] = lambda v: json.dumps(v, ensure_ascii=False, indent=2, default=str)
+# "<" is escaped so data can never close the script tag it sits in
+pages.env.filters["tojson_safe"] = lambda v: Markup(json.dumps(v, default=lambda d: d.isoformat() if isinstance(d, datetime) else str(d)).replace("<", "\\u003c"))
 pages.env.filters["mask"] = lambda p: p[:6] + "****" + p[-3:] if p else ""
 worker = RefundWorker()
 brain = Brain()
@@ -44,6 +47,7 @@ async def recovery_loop():
     while True:
         try:
             await processor.recover()
+            await dashboard.push_alerts()
         except Exception:
             log.exception("recovery loop")
         # Quick checks just after a start, when a crash may have left work; then rarely, so the database can sleep.
@@ -268,6 +272,36 @@ async def photo(tenant: str, event_id: str, user: User = Depends(staff.current))
     if not r or r["m"] not in ("image/jpeg", "image/png", "image/webp"):
         raise HTTPException(404, "No photo")
     return Response(base64.b64decode(r["b"]), media_type=r["m"])
+
+
+# ---------- dashboard and demo ----------
+@app.get("/dashboard", response_class=HTMLResponse, include_in_schema=False)
+async def dashboard_page(request: Request, hours: int = 24, user: User = Depends(staff.current)):
+    hours = hours if hours in (1, 24, 168) else 24
+    return page(request, "dashboard.html", user, hours=hours, **await dashboard.metrics(user.brands, hours))
+
+
+@app.get("/api/metrics")
+async def api_metrics(hours: int = 24, user: User = Depends(staff.current)):
+    return await dashboard.metrics(user.brands, max(1, min(hours, 720)))
+
+
+@app.get("/demo", response_class=HTMLResponse, include_in_schema=False)
+async def demo_page(request: Request, user: User = Depends(staff.current)):
+    return page(request, "demo.html", user)
+
+
+@app.get("/api/notifications/{tenant}/{phone}")
+async def notifications(tenant: str, phone: str, after: int = 0, user: User = Depends(staff.current)):
+    async with db.staff(user.brands) as c:
+        return await rows(c, "SELECT id, text, created_at FROM notifications WHERE tenant=%s AND phone=%s AND id>%s ORDER BY id LIMIT 20", tenant, normalise_phone(phone), after)
+
+
+@app.get("/api/next-seq/{tenant}/{phone}")
+async def next_seq(tenant: str, phone: str, user: User = Depends(staff.current)):
+    """For the demo page only. A real channel numbers its own messages."""
+    async with db.staff(user.brands) as c:
+        return await one(c, "SELECT coalesce(max(seq),0)+1 AS seq FROM events WHERE tenant=%s AND phone=%s", tenant, normalise_phone(phone))
 
 
 # ---------- policies ----------

@@ -54,6 +54,12 @@ async def test_falls_through_in_order(brain, bad):
     assert source == "model" and [(c["provider"], c["ok"]) for c in calls] == [("openai", False), ("groq", False), ("anthropic", True)]
 
 
+async def test_enum_capitalisation_from_claude_is_accepted(brain):
+    odd = GOOD.replace("order_status", "Order_Status").replace('"en"', '"EN"')
+    u, source, _ = await brain(openai=500, groq=500, anthropic=odd).understand("hi", [])
+    assert source == "model" and u.intents[0].type == "order_status" and u.language == "en"
+
+
 async def test_all_down_uses_rules_and_stops_calling(brain):
     b = brain(openai=500, groq=500, anthropic=500)
     for _ in range(3):

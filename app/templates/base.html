@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}Support desk{% endblock %}</title><link rel="stylesheet" href="/static/style.css"></head><body>
-{% if user %}<header><strong>Support desk</strong>{% for href,name in [('/approvals','Refunds'),('/audit','Messages'),('/policies','Policies')] %}<a href="{{href}}" class="{{'on' if request.url.path.startswith(href)}}">{{name}}</a>{% endfor %}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}Support desk{% endblock %}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/static/style.css"></head><body>
+{% if user %}<header><strong>Support desk</strong>{% for href,name in [('/approvals','Refunds'),('/audit','Messages'),('/dashboard','Dashboard'),('/demo','Try it'),('/policies','Policies')] %}<a href="{{href}}" class="{{'on' if request.url.path.startswith(href)}}">{{name}}</a>{% endfor %}
 <form method="post" action="/logout"><span class="soft">{{user.name}} ({{user.role}}: {{user.brands|join(', ')}})</span> <button>Sign out</button></form></header>{% endif %}
 <main>{% if msg %}<div class="msg" role="status">{{msg}}</div>{% endif %}{% block main %}{% endblock %}</main></body></html>

@@ -1,12 +1,14 @@
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 
-Language = Literal["bn", "en", "banglish"]
-IntentType = Literal["order_status", "cancel", "do_not_cancel", "address_change", "refund_request", "policy_question",
-                     "human_handover", "other_persons_data", "greeting", "out_of_scope"]
-Reason = Literal["damaged", "expired", "dead_on_arrival", "changed_mind", "not_received", "unspecified"]
+# Claude's structured output can change the capitalisation of enum values, so compare in lower case.
+lower = BeforeValidator(lambda v: v.lower() if isinstance(v, str) else v)
+Language = Annotated[Literal["bn", "en", "banglish"], lower]
+IntentType = Annotated[Literal["order_status", "cancel", "do_not_cancel", "address_change", "refund_request", "policy_question",
+                     "human_handover", "other_persons_data", "greeting", "out_of_scope"], lower]
+Reason = Annotated[Literal["damaged", "expired", "dead_on_arrival", "changed_mind", "not_received", "unspecified"], lower]
 
 
 class Attachment(BaseModel):
@@ -47,5 +49,5 @@ class PhotoCheck(BaseModel):
     damage_visible: bool
     item_matches: bool
     looks_edited_or_not_a_photo: bool
-    confidence: Literal["low", "medium", "high"]
-    damage_kind: Literal["tear", "stain", "crack", "broken_part", "spoiled", "wrong_item", "other", "none"]
+    confidence: Annotated[Literal["low", "medium", "high"], lower]
+    damage_kind: Annotated[Literal["tear", "stain", "crack", "broken_part", "spoiled", "wrong_item", "other", "none"], lower]

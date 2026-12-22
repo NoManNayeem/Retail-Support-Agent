@@ -1,0 +1,30 @@
+# Render Blueprint. Two free services, so killing ours never wipes the payment provider's memory.
+# Deploys are started only by CI, after the evaluation passes.
+services:
+  - type: web
+    name: support-agent
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeployTrigger: "off"
+    envVars:
+      - {key: DATABASE_URL, sync: false}      # Neon owner URL (direct, not pooled); used for migrations at start
+      - {key: APP_DB_PASSWORD, generateValue: true}
+      - {key: SESSION_SECRET, generateValue: true}
+      - {key: STAFF_USERS, sync: false}
+      - {key: PAYMENTS_URL, sync: false}      # the URL of the service below
+      - {key: OPENAI_API_KEY, sync: false}
+      - {key: GROQ_API_KEY, sync: false}
+      - {key: ANTHROPIC_API_KEY, sync: false}
+      - {key: ALERT_WEBHOOK_URL, sync: false}
+  - type: web
+    name: support-payments-mock
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerCommand: python -I data/pack/mock_payments.py
+    healthCheckPath: /refunds
+    autoDeployTrigger: "off"
