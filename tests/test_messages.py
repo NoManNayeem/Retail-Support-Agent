@@ -139,6 +139,12 @@ async def test_a_hijacked_model_cannot_reach_other_orders(sql):
     assert sql("SELECT count(*) AS n FROM orders WHERE status='cancelled'")[0]["n"] == 25
 
 
+async def test_invented_address_is_not_used_even_when_policy_allows_the_change(sql):
+    p = Processor(Script({"change address of ORD-1002": ("en", [I("address_change", order_id="ORD-1002", new_address="attacker street 1")])}))
+    r = await send(p, ev("change address of ORD-1002", tenant="bytekart", phone="01763241552"))
+    assert acts(r) == [("address_change", "asked_address")] and not sql("SELECT 1 FROM orders WHERE address IS NOT NULL")
+
+
 async def test_database_blocks_a_query_that_forgets_its_filter(sql):
     async with db.customer("aurora", "+8801711000001") as c:
         assert [r["order_id"] for r in await db.rows(c, "SELECT * FROM orders")] == ["ORD-2001"]

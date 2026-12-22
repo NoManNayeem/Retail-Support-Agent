@@ -4,6 +4,7 @@ services:
     image: postgres:17-alpine
     environment: {POSTGRES_USER: owner, POSTGRES_PASSWORD: owner, POSTGRES_DB: support}
     ports: ["127.0.0.1:5433:5432"]
+    volumes: ["dbdata:/var/lib/postgresql/data"]
     healthcheck: {test: ["CMD-SHELL", "pg_isready -U owner -d support"], interval: 2s, retries: 30}
   payments:
     build: .
@@ -24,3 +25,10 @@ services:
       COOKIE_SECURE: "0"
       PORT: "8000"
     ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/healthz', timeout=3)"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+volumes:
+  dbdata: {}

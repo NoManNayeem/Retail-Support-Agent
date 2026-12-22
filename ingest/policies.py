@@ -19,7 +19,7 @@ def seed() -> list[dict]:
                               "condition": "unworn, with tags"}}
     before_ship = {"statuses": ["placed", "packed"], "payments": None}
     merged = aurora.replace("- Returns: within 7 days of delivery, unworn, with tags.",
-                            "- Returns: unworn, with tags. (The 7-day period was replaced by the notice below.)")
+                            "- Returns: unworn, with tags. The period is in the notice below.")
     return [
         dict(tenant="aurora", version=1, effective_from="2026-03-01T00:00:00+06:00", body=aurora.split("## Notice")[0].strip(), rules=old),
         dict(tenant="aurora", version=2, effective_from="2026-11-15T00:00:00+06:00", body=merged.strip(), rules=new),

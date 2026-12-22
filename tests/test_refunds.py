@@ -33,6 +33,10 @@ class Provider:
             return httpx.Response(500, json={"error": "failed, nothing refunded"})
         if step == "502":
             return httpx.Response(502, text="<html>gateway</html>")
+        if step == "502json":
+            return httpx.Response(502, json={"error": "bad gateway"})
+        if step == "500other":
+            return httpx.Response(500, json={"error": "internal error"})
         if step == "lost":
             raise httpx.ReadTimeout("never arrived")
         if key not in self.keys:
@@ -77,14 +81,14 @@ async def test_pays_exactly_once(sql, script):
     assert len(sql("SELECT 1 FROM notifications")) == 1
 
 
-@pytest.mark.parametrize("step", ["lost", "502"])
+@pytest.mark.parametrize("step", ["lost", "502", "502json", "500other"])
 async def test_unclear_answer_without_proof_stops(sql, step):
     p, cid = Provider(step), case(sql)
     await drain(worker(p), sql)
     assert state(sql, cid) == "needs_human" and p.posts == 1
 
 
-@pytest.mark.parametrize("step", ["lost", "502"])
+@pytest.mark.parametrize("step", ["lost", "502", "502json", "500other"])
 async def test_unclear_answer_with_older_witness_retries(sql, step):
     p = Provider("ok", step, "ok")
     w = worker(p)

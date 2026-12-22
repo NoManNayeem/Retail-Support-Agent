@@ -121,8 +121,10 @@ async def webhook(request: Request):
 @app.get("/healthz")
 async def healthz():
     try:
-        async with db.staff([]) as c:
-            await one(c, "SELECT 1 AS ok")
+        async with db.staff(list(BRANDS)) as c:
+            r = await one(c, "SELECT (SELECT count(DISTINCT tenant) FROM policies) AS brands, EXISTS(SELECT 1 FROM orders) AS orders")
+        if r["brands"] != len(BRANDS) or not r["orders"]:
+            return JSONResponse({"ok": False, "database": "not loaded"}, 503)
     except Exception:
         return JSONResponse({"ok": False, "database": "down"}, 503)
     return {"ok": True, "version": settings_version()}
