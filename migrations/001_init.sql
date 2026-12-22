@@ -51,7 +51,7 @@ CREATE TABLE refund_cases (
   created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (tenant, order_id),             -- an order can have one refund, ever
   -- Above BDT 2,000 no code path can release money without a named person. The customer role cannot write decided_by.
-  CONSTRAINT human_above_limit CHECK (state NOT IN ('approved','sending','paid') OR amount_bdt <= 2000 OR decided_by LIKE 'human:%'),
+  CONSTRAINT human_above_limit CHECK (state NOT IN ('approved','sending','paid') OR amount_bdt <= 2000 OR coalesce(decided_by, '') LIKE 'human:%'),
   FOREIGN KEY (tenant, order_id) REFERENCES orders
 );
 CREATE INDEX ON refund_cases (next_attempt_at) WHERE state IN ('approved','sending');
@@ -94,7 +94,7 @@ GRANT USAGE ON SCHEMA public TO app_customer, app_staff, app_worker;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO app_customer, app_staff, app_worker;
 GRANT SELECT ON tenants, policies TO app_customer, app_staff, app_worker;
 -- customer path
-GRANT SELECT ON orders, refund_cases, handovers, notifications, audit_log TO app_customer;
+GRANT SELECT ON orders, refund_cases, handovers, notifications, audit_log, llm_calls TO app_customer;
 GRANT UPDATE (status, address, updated_at) ON orders TO app_customer;
 GRANT SELECT, INSERT, UPDATE ON events TO app_customer;
 GRANT SELECT, INSERT, UPDATE ON conversations TO app_customer;
