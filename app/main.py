@@ -9,6 +9,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 
+import httpx
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -55,6 +56,18 @@ async def recovery_loop():
         await asyncio.sleep(10 if asyncio.get_running_loop().time() - recovery_loop.began < 120 else 240)
 
 
+async def keep_awake():
+    """Free hosting stops a quiet service after 15 minutes, and the payment mock forgets every refund when it stops."""
+    async with httpx.AsyncClient(timeout=60) as c:
+        while True:
+            for url in settings.keep_awake:
+                try:
+                    await c.get(url)
+                except httpx.HTTPError as e:
+                    log.warning("keep awake: %s %s", url, type(e).__name__)
+            await asyncio.sleep(600)
+
+
 @asynccontextmanager
 async def lifespan(_):
     if not settings.session_secret:
@@ -62,6 +75,8 @@ async def lifespan(_):
     await db.pool.open(wait=True, timeout=60)
     recovery_loop.began = asyncio.get_running_loop().time()
     tasks = [asyncio.create_task(worker.run()), asyncio.create_task(recovery_loop())]
+    if settings.keep_awake:
+        tasks.append(asyncio.create_task(keep_awake()))
     yield
     for t in tasks:
         t.cancel()

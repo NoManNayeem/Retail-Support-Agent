@@ -33,6 +33,7 @@ class Settings:
     per_minute: int = field(default_factory=lambda: int(env("PER_CUSTOMER_PER_MINUTE", "30")))
     daily_llm_usd: float = field(default_factory=lambda: float(env("DAILY_LLM_USD_PER_BRAND", "3")))
     alert_webhook: str = field(default_factory=lambda: env("ALERT_WEBHOOK_URL"))  # Slack-style {"text": ...}; empty = page only
+    keep_awake: list[str] = field(default_factory=lambda: [u for u in env("KEEP_AWAKE").split(",") if u])
     llm_budget_s: float = field(default_factory=lambda: float(env("LLM_BUDGET_S", "14")))
 
 

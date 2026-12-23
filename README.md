@@ -2,7 +2,7 @@
 
 Answers order messages in Bangla, English and Banglish for three brands, and handles cancellations, address changes, refunds and handover to a person. **The model reads the message. Code decides what happens. The database makes the dangerous mistakes impossible.**
 
-**Live URL:** not deployed yet. Everything below runs on one computer with Docker and an OpenAI key.
+**Live URL:** https://support-agent-l69d.onrender.com (free hosting in Singapore). Send a message with the `curl` line below and this address. Staff sign-in details are in the submission email.
 
 ## See it work
 <a href="media/product-overview.mp4"><img src="media/refund.gif" width="100%" alt="On the left a customer's phone, on the right the staff screen: a torn saree is reported with a photo, a person approves, and the refund is paid"></a>
@@ -90,7 +90,7 @@ uv run python -m load.run --user ops:ops-local --user rina:rina-local
 
 ## Known limits
 - **The demo webhook accepts unsigned messages** so you can post the samples. Anyone could pose as a phone number, and the data is invented. Set `WEBHOOK_SECRET` to require a signature.
-- Free hosting has a tenth of a CPU and can pause. A monitor keeps it awake.
+- Free hosting has a tenth of a CPU and can pause. The service pings itself and the payment mock every ten minutes to stay awake. Under 100 requests at once it answers in about 14 seconds there, against 2 seconds on a laptop ([live](reports/load-live.md), [local](reports/load-local.md)).
 - Follow-up messages (such as "your refund was sent") are stored and shown in the demo chat. No real channel is connected.
 - If a provider restarted in the milliseconds between our check and our payment, the check could not see it. The fixed key covers every other case.
 - Old photos and messages are not deleted automatically yet.

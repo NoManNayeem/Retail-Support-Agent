@@ -20,6 +20,7 @@ services:
       - {key: ANTHROPIC_API_KEY, sync: false}
       - {key: ALERT_WEBHOOK_URL, sync: false}
       - {key: DAILY_LLM_USD_PER_BRAND, value: "0.5"}  # the demo is public: past this, rules and people take over
+      - {key: KEEP_AWAKE, sync: false}        # both public URLs (/livez and /refunds), separated by a comma
   - type: web
     name: support-payments-mock
     runtime: docker
