@@ -3,7 +3,7 @@ const seqs = {}; let attachments = [], lastNote = 0, recorder;
 const who = () => { const [tenant, from] = $("who").value.split("|"); return { tenant, from }; };
 const icon = n => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), u = document.createElementNS("http://www.w3.org/2000/svg", "use"); s.setAttribute("class", "i"); s.setAttribute("aria-hidden", "true"); u.setAttribute("href", "/static/icons.svg#" + n); s.append(u); return s; };
 const make = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
-const recording = on => { $("rec").className = on ? "live" : ""; $("rec").lastElementChild.textContent = on ? "Stop" : "Record"; $("rec").firstElementChild.firstElementChild.setAttribute("href", "/static/icons.svg#" + (on ? "square" : "mic")); };
+const recording = on => { $("rec").className = on ? "live" : ""; if ($("rec").textContent.trim()) $("rec").lastElementChild.textContent = on ? "Stop" : "Record"; $("rec").firstElementChild.firstElementChild.setAttribute("href", "/static/icons.svg#" + (on ? "square" : "mic")); };
 const bubble = (text, side) => { const d = document.createElement("div"); d.className = "bubble " + side; d.textContent = text; $("chat").append(d); $("chat").scrollTo({ top: 1e6, behavior: "smooth" }); return d; };
 const read = f => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result.split(",")[1]); r.readAsDataURL(f); });
 async function attach(type, blob, mime) { attachments = attachments.filter(a => a.type !== type); attachments.push({ type, mime: mime || blob.type, data_b64: await read(blob) }); $("att").textContent = "Attached: " + attachments.map(a => a.type).join(", "); }
@@ -49,4 +49,6 @@ async function notes(skip) {
   const w = who(); try { const r = await fetch(`/api/notifications/${w.tenant}/${w.from}?after=${lastNote}`); if (!r.ok) return;
     for (const n of await r.json()) { lastNote = n.id; if (!skip) bubble(n.text, "them"); } } catch { /* next tick */ }
 }
+const mob = () => { if ($("mob")) { const w = who(); $("mob").href = `/demo/phone/${w.tenant}/${w.from}`; } };
+$("who").addEventListener("change", mob); mob();
 notes(true).then(() => setInterval(() => document.hidden || notes(false), 3000));

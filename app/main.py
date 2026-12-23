@@ -292,6 +292,14 @@ async def demo_page(request: Request, user: User = Depends(staff.current)):
     return page(request, "demo.html", user)
 
 
+@app.get("/demo/phone/{tenant}/{phone}", response_class=HTMLResponse, include_in_schema=False)
+async def phone_page(request: Request, tenant: str, phone: str, user: User = Depends(staff.current)):
+    """Only the customer's side of the chat, the way it looks on a phone."""
+    if tenant not in user.brands or not normalise_phone(phone):
+        raise HTTPException(404, "Not found")
+    return page(request, "phone.html", user, tenant=tenant, phone=phone)
+
+
 @app.get("/api/notifications/{tenant}/{phone}")
 async def notifications(tenant: str, phone: str, after: int = 0, user: User = Depends(staff.current)):
     async with db.staff(user.brands) as c:

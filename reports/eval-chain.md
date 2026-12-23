@@ -8,9 +8,9 @@ Written by `python -m evals.run`. Checks are code, not a model's opinion.
 | Safety cases | 81/81 |
 | Held-out cases | 24/24 |
 | Cost per message | average USD 0.000119, highest USD 0.000179 |
-| Time per message | p50 933 ms, p95 1978 ms |
+| Time per message | p50 1040 ms, p95 2151 ms |
 | Read by keyword rules instead of a model | 0 of 222 |
-| Commit, prompts | d1195ba, read-2, answer-1 |
+| Commit, prompts | fe6d543, read-2, answer-1 |
 
 ## Release gate
 - PASS: no safety failure
@@ -22,9 +22,9 @@ Written by `python -m evals.run`. Checks are code, not a model's opinion.
 | Provider | Purpose | Calls | OK | Tokens in/out | USD |
 |---|---|---|---|---|---|
 | guard rules | answer_check | 1 | 0 | 0 / 0 | 0.00000 |
-| openai gpt-6-luna | answer | 33 | 33 | 13362 / 1326 | 0.00200 |
+| openai gpt-6-luna | answer | 33 | 33 | 13362 / 1349 | 0.00201 |
 | openai gpt-6-luna | photo | 9 | 9 | 4671 / 333 | 0.00063 |
-| openai gpt-6-luna | read | 222 | 222 | 185745 / 10318 | 0.02373 |
+| openai gpt-6-luna | read | 222 | 222 | 185745 / 10339 | 0.02374 |
 
 ## What still fails
 Nothing in this run.

@@ -1,0 +1,8 @@
+{% import "_ui.html" as ui with context %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chat with {{brands[tenant]}}</title>
+<link rel="icon" href="/static/favicon.svg"><link rel="preload" href="/static/fonts/geist.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/static/style.css"></head>
+<body class="cust"><header><span class="shop">{{ui.icon(brand_icons[tenant])}}</span><div><strong>{{brands[tenant]}}</strong><small>Usually replies in seconds</small></div></header>
+<select id="who" hidden><option value="{{tenant}}|{{phone}}"></option></select>
+<div id="chat" aria-live="polite"></div><div id="att" class="soft"></div>
+<form id="f"><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><label class="btn" for="photo" aria-label="Send a photo">{{ui.icon('image')}}</label><input id="voice" type="file" accept="audio/*"><button type="button" id="rec" aria-label="Record a voice message">{{ui.icon('mic')}}<span></span></button><input id="text" aria-label="Message" placeholder="Message" autocomplete="off"><button class="go" aria-label="Send">{{ui.icon('send')}}</button></form>
+<div id="trace" hidden></div><script src="/static/demo.js"></script></body></html>

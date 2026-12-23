@@ -4,9 +4,9 @@
 
 | Measure | Result |
 |---|---|
-| Requests | 100 in 3.0 s |
+| Requests | 100 in 2.3 s |
 | Status codes | {'200': 100} |
-| Time per request | p50 1196 ms, p95 1809 ms, slowest 3036 ms |
+| Time per request | p50 1927 ms, p95 2185 ms, slowest 2294 ms |
 | Read by | {'gpt-6-luna': 100} |
 | Approval clicks | 20 on 5 refunds: {200: 5, 409: 15} |
 | Refunds needing a check afterwards | 0 |

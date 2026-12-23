@@ -5,9 +5,12 @@ Answers order messages in Bangla, English and Banglish for three brands, and han
 **Live URL:** not deployed yet. Everything below runs on one computer with Docker and an OpenAI key.
 
 ## See it work
-<a href="media/feature-demo.mp4"><img src="media/refund.gif" width="100%" alt="A customer reports a torn saree, sends a photo, a person approves the refund, and it is paid"></a>
+<a href="media/product-overview.mp4"><img src="media/refund.gif" width="100%" alt="On the left a customer's phone, on the right the staff screen: a torn saree is reported with a photo, a person approves, and the refund is paid"></a>
 
-A torn saree, from the first message to the payment. **[Watch every feature working (4 minutes)](media/feature-demo.mp4)**: refund with a photo, approval, two approvers at once, messages out of order, shop isolation, an attack, a Bangla voice note, a policy change, off switches, all models down, the service killed while paying, and the dashboard.
+One real session, sped up: the customer's phone on the left, the staff screen on the right.
+
+- **[The film (4:54, with voice)](media/product-overview.mp4)**: the problem, the design, the product used live, the service killed twice while it pays ten refunds, and how it scales.
+- **[Every feature working (3:58, captions only)](media/feature-demo.mp4)**: also two approvers at once, messages out of order, a policy change, off switches, and all models down.
 
 ## Screenshots
 On a phone, the first two show the phone layout.
@@ -37,7 +40,7 @@ cp .env.example .env          # add OPENAI_API_KEY; GROQ_API_KEY and ANTHROPIC_A
 docker compose up --build --wait
 ./scripts/send_samples.sh     # sends all 12 lines of events.jsonl and prints the replies
 ```
-Open http://localhost:8000 and sign in as `ops` / `ops-local`. **Try it** is a customer chat, **Refunds** is the approval page. With no keys it still runs, in its safe "no model" mode.
+Open http://localhost:8000 and sign in as `ops` / `ops-local`. **Try it** is a customer chat (with a phone view), **Refunds** is the approval page. With no keys it still runs, in its safe "no model" mode.
 
 ```bash
 curl -X POST localhost:8000/webhook -d '{"event_id":"r1","tenant":"greenleaf","from":"+8801711000001","seq":1,"sent_at":"2026-12-21T10:12:00+06:00","text":"আমার মধুর অর্ডারটা কবে আসবে?"}'
@@ -103,6 +106,7 @@ uv run python -m load.run --user ops:ops-local --user rina:rina-local
 ## AI tools
 Built with Claude Code (Claude Opus 5.6), which wrote most of the code, tests and first drafts under my direction. Where it was wrong, and how we found out:
 - **Its database rule for refunds over 2,000 did nothing.** With no approver recorded, SQL treats the check as "unknown" and lets it pass. A test that tried to break the rule caught it.
+- **Its new phone view opened the voice picker when you tapped the photo button.** An invisible file input lay over the button. Recording the video showed it.
 - **Its answer check accepted "15 days"** because 15 appeared in a policy's date, and accepted the replaced 7-day rule because of "5-7 working days". It now compares time limits, not loose numbers.
 - **Two of its tests could not fail.** We broke the code on purpose in six places, and two breaks went unnoticed.
 - **"Don't cancel" also threw away an earlier address change,** and messages cut off by a crash were never answered. Both were found in review.
