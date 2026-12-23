@@ -19,6 +19,9 @@ resource "neon_project" "support" {
   org_id    = var.org_id
   region_id = "aws-ap-southeast-1" # Singapore: the closest region to Dhaka, and the same as Render
 
+  pg_version                = 17    # the version the tests run on
+  history_retention_seconds = 21600 # six hours, the most the free plan keeps
+
   lifecycle { prevent_destroy = true }
 }
 

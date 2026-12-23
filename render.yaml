@@ -19,6 +19,7 @@ services:
       - {key: GROQ_API_KEY, sync: false}
       - {key: ANTHROPIC_API_KEY, sync: false}
       - {key: ALERT_WEBHOOK_URL, sync: false}
+      - {key: DAILY_LLM_USD_PER_BRAND, value: "0.5"}  # the demo is public: past this, rules and people take over
   - type: web
     name: support-payments-mock
     runtime: docker
