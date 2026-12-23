@@ -68,6 +68,30 @@ async def test_groq_checks_the_photo_with_its_vision_model(brain):
     assert sent["messages"][1]["content"][1]["image_url"]["url"].startswith("data:image/jpeg;base64,")
 
 
+@pytest.mark.parametrize("text,said,want", [("kurti ta return korbo", "bn", "banglish"), ("আমার order টা কবে আসবে?", "banglish", "bn"), ("where is it", "en", "en"), ("order koi?", "banglish", "banglish")])
+async def test_the_script_of_the_text_decides_the_reply_script(brain, text, said, want):
+    u, _, _ = await brain(openai=GOOD.replace('"en"', f'"{said}"')).understand(text, [])
+    assert u.language == want
+
+
+async def test_special_dashes_in_a_correct_answer_are_accepted(brain):
+    from datetime import datetime
+    pol = next(p for p in seed() if p["tenant"] == "aurora")
+    b = brain(openai=json.dumps({"answered": True, "text": "Refunds take 5\u20117 working days."}))
+    text, _ = await b.answer("How long do refunds take?", "en", "Aurora", pol["body"], pol["rules"], [], datetime(2026, 12, 21))
+    assert text == "Refunds take 5-7 working days."
+
+
+async def test_groq_gets_one_more_try_after_a_400_only(brain):
+    b = brain(openai=500, groq=400)
+    await b.understand("hi", [])
+    assert [n for n, _ in b.seen] == ["openai", "groq", "groq", "anthropic"]
+    b.seen.clear()
+    b = brain(openai=500, groq=429)
+    await b.understand("hi", [])
+    assert [n for n, _ in b.seen] == ["openai", "groq", "anthropic"]
+
+
 async def test_enum_capitalisation_from_claude_is_accepted(brain):
     odd = GOOD.replace("order_status", "Order_Status").replace('"en"', '"EN"')
     u, source, _ = await brain(openai=500, groq=500, anthropic=odd).understand("hi", [])

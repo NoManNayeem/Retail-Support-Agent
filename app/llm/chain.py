@@ -89,6 +89,11 @@ class Brain:
         past = "\n".join(f"<earlier>{mask(h['text'] or '')[:400]}</earlier>\n<our_reply>{(h['reply'] or '')[:300]}</our_reply>" for h in history)
         out, calls = await self._ask("read", prompts.READ_V, prompts.READ, f"{past}\n<message>{mask(text)}</message>", Understanding)
         if out and out.intents:
+            # The script is a fact about the text, so code has the last word: some models call Banglish "bn".
+            if re.search(r"[\u0980-\u09ff]", text):
+                out.language = "bn"
+            elif out.language == "bn":
+                out.language = "banglish"
             return out, "model", calls
         return rules.understand(text), "rules", calls
 
@@ -97,6 +102,7 @@ class Brain:
         out, calls = await self._ask("answer", prompts.ANSWER_V, system, f"<message>{mask(question)}</message>", Answer)
         if not out or not out.answered:
             return None, calls
+        out.text = out.text.translate(DASHES)
         problem = check_answer(out.text, lang, policy, policy_rules, orders)
         if problem:
             log.warning("answer blocked: %s", problem)
@@ -192,7 +198,13 @@ class Brain:
         if image:
             body |= {"model": p.eyes, "reasoning_effort": "none"}
             body["messages"][1]["content"] = [{"type": "text", "text": user}, {"type": "image_url", "image_url": {"url": f"data:{image[0]};base64,{image[1]}"}}]
-        d = await self._post("https://api.groq.com/openai/v1/chat/completions", {"Authorization": f"Bearer {p.key}"}, body)
+        url, auth = "https://api.groq.com/openai/v1/chat/completions", {"Authorization": f"Bearer {p.key}"}
+        try:
+            d = await self._post(url, auth, body)
+        except httpx.HTTPStatusError as e:
+            if e.response.status_code != 400:
+                raise
+            d = await self._post(url, auth, body)  # Groq now and then rejects its own output with a 400; the same request then works
         return d["choices"][0]["message"]["content"], d["usage"]["prompt_tokens"], d["usage"]["completion_tokens"]
 
     async def _anthropic(self, p, system, user, schema, image):
@@ -211,6 +223,7 @@ def record(purpose, provider, model, version, ok, error, ms, tin=0, tout=0, usd=
 
 
 BN_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
+DASHES = str.maketrans(dict.fromkeys("\u2010\u2011\u2012\u2212", "-"))  # some models write "5-7" with a dash no rule or font expects
 WARRANTY = r"warrant|guarant|ওয়ারেন্টি|ওয়ারেন্টি|গ্যারান্টি"
 SPAN = r"\b(\d+|one|two|three|five|ek|dui|tin|এক|দুই|তিন)\s*-?\s*(year|yr|month|bochor|mash|বছর|মাস)"
 DONE = r"\b(has been|have been|is now|i have|i've)\s+(refunded|cancelled|canceled|approved|changed|processed)|(refund|cancel|approve) (kore diyechi|hoye geche)|করে দিয়েছি|করে দিয়েছি"

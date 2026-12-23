@@ -90,6 +90,7 @@ uv run python -m load.run --user ops:ops-local --user rina:rina-local
 
 ## Known limits
 - **The release check may run on a different model than the live site.** GitHub can use Groq's free key while the live site reads with OpenAI. The safety rules are code, so they hold for both, but a pass there does not measure the live model's answers. The results of the live model are in [reports](reports/eval-chain.md).
+- **Groq, the first fallback, is weaker.** Its first real run got 58 of 65 right, under our 95% limit, mostly by answering Banglish in Bangla letters. We fixed three causes; a full rerun is still to come because the free plan allows one a day ([report](reports/eval-groq.md)). The Anthropic fallback has only been tested with a stand-in.
 - **The demo webhook accepts unsigned messages** so you can post the samples. Anyone could pose as a phone number, and the data is invented. Set `WEBHOOK_SECRET` to require a signature.
 - Free hosting has a tenth of a CPU and can pause. The service pings itself and the payment mock every ten minutes to stay awake. Under 100 requests at once it answers in about 14 seconds there, against 2 seconds on a laptop ([live](reports/load-live.md), [local](reports/load-local.md)).
 - Follow-up messages (such as "your refund was sent") are stored and shown in the demo chat. No real channel is connected.

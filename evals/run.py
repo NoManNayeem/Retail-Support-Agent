@@ -130,7 +130,7 @@ async def main(a) -> int:
                 last[0] = time.monotonic()
 
     original = {(o["tenant"], o["order_id"]): o["status"] for o in sql("SELECT tenant, order_id, status FROM orders")}
-    chosen = [c for c in CASES + regressions() if not a.case or c["id"].startswith(a.case)]
+    chosen = [c for c in CASES + regressions() if not a.case or c["id"].startswith(tuple(a.case.split(",")))]
     results, began = [], time.monotonic()
 
     async def one_case(c, rnd):
@@ -200,7 +200,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--repeat", type=int, default=1)
     ap.add_argument("--only", choices=["openai", "groq", "anthropic"])
-    ap.add_argument("--case", help="run cases whose id starts with this")
+    ap.add_argument("--case", help="run cases whose id starts with this; separate several with commas")
     ap.add_argument("--gate", action="store_true")
     ap.add_argument("--patience", type=float, default=1.0, help="multiply provider timeouts")
     ap.add_argument("--pace", type=float, help="seconds between messages; default 8.5 when Groq is the main model, else 0")
