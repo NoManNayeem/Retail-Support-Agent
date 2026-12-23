@@ -20,8 +20,8 @@ jobs:
         ports: ["5432:5432"]
         options: --health-cmd "pg_isready -U owner" --health-interval 2s --health-retries 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e  # v6
       - run: uv sync --frozen
       - run: uv run ruff check .
       - run: ./scripts/test.sh
@@ -31,19 +31,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30   # Groq's free plan is slow on purpose: about 11 minutes
     services: *db
-    env:
-      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    environment: ${{ github.ref == 'refs/heads/main' && 'evaluation' || '' }}   # holds the OpenAI key; GitHub gives it to main only
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e  # v6
       - run: uv sync --frozen
       - name: A model key is needed
+        env: {HAS_KEY: "${{ secrets.OPENAI_API_KEY != '' || secrets.GROQ_API_KEY != '' || secrets.ANTHROPIC_API_KEY != '' }}"}
         run: |
-          [ -n "$OPENAI_API_KEY$GROQ_API_KEY$ANTHROPIC_API_KEY" ] || { echo "::error::Add GROQ_API_KEY (free) or OPENAI_API_KEY under Settings, Secrets and variables, Actions. Without a model there is nothing to evaluate, so the release stays blocked."; exit 1; }
+          [ "$HAS_KEY" = true ] || { echo "::error::Add GROQ_API_KEY (free) or OPENAI_API_KEY under Settings, Secrets and variables, Actions. Without a model there is nothing to evaluate, so the release stays blocked."; exit 1; }
       - name: Evaluate
         shell: bash   # pipefail: tee must not hide a failed gate
+        env:   # only this step sees the keys
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           # The OpenAI key here is made to expire. Once it is refused, carry on with Groq at Groq's pace.
           if [ -n "$OPENAI_API_KEY" ] && [ "$(curl -s -o /dev/null -m 20 -w '%{http_code}' -H "Authorization: Bearer $OPENAI_API_KEY" https://api.openai.com/v1/models)" = 401 ]; then
@@ -52,7 +54,7 @@ jobs:
             [ -n "$GROQ_API_KEY$ANTHROPIC_API_KEY" ] || { echo "::error::No other model key is set."; exit 1; }
           fi
           uv run python -m evals.run --gate --patience 3 | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         if: always()
         with: {name: evaluation, path: reports/eval-*}
   deploy:
@@ -62,7 +64,7 @@ jobs:
     timeout-minutes: 30
     environment: production
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
       - run: python3 scripts/render_deploy.py deploy "$GITHUB_SHA"
         env:
           RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
