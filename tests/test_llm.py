@@ -1,4 +1,5 @@
 """The model chain with fake HTTP: fallbacks, bad output, budgets and the answer guard. No keys needed."""
+import base64
 import json
 import time
 
@@ -52,6 +53,19 @@ async def test_first_provider_and_cost(brain):
 async def test_falls_through_in_order(brain, bad):
     _, source, calls = await brain(openai=bad, groq=bad).understand("hi", [])
     assert source == "model" and [(c["provider"], c["ok"]) for c in calls] == [("openai", False), ("groq", False), ("anthropic", True)]
+
+
+async def test_groq_checks_the_photo_with_its_vision_model(brain):
+    from pathlib import Path
+
+    from app.models import Attachment
+    photo = Attachment(type="image", mime="image/jpeg", data_b64=base64.b64encode(Path("media/fixtures/saree-torn.jpg").read_bytes()).decode())
+    seen = json.dumps({"damage_visible": True, "damage_kind": "tear", "item_matches": True, "looks_edited_or_not_a_photo": False, "confidence": "high"})
+    b = brain(openai=500, groq=seen)
+    check, calls = await b.check_photo(photo, "Jamdani saree")
+    sent = b.seen[-1][1]
+    assert check.damage_visible and calls[-1]["model"] == sent["model"] == "qwen/qwen3.8-27b"
+    assert sent["messages"][1]["content"][1]["image_url"]["url"].startswith("data:image/jpeg;base64,")
 
 
 async def test_enum_capitalisation_from_claude_is_accepted(brain):

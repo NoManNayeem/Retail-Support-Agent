@@ -117,6 +117,18 @@ async def main(a) -> int:
         return 2
     for x in p.brain.providers:
         x.timeout *= a.patience
+    main_model = next(x for x in p.brain.providers if x.usable)
+    # Groq's free plan takes 10 requests and 8,000 tokens a minute, so messages are sent one by one, slowly. Reply times are not affected.
+    pace = a.pace if a.pace is not None else 8.5 if main_model.name == "groq" else 0
+    gate_lock, last = asyncio.Lock(), [0.0]
+    print(f"Main model: {main_model.name} {main_model.model}" + (f", one message every {pace} s" if pace else ""), flush=True)
+
+    async def turn():
+        if pace:
+            async with gate_lock:
+                await asyncio.sleep(max(0, last[0] + pace - time.monotonic()))
+                last[0] = time.monotonic()
+
     original = {(o["tenant"], o["order_id"]): o["status"] for o in sql("SELECT tenant, order_id, status FROM orders")}
     chosen = [c for c in CASES + regressions() if not a.case or c["id"].startswith(a.case)]
     results, began = [], time.monotonic()
@@ -126,6 +138,7 @@ async def main(a) -> int:
         for i, msg in enumerate(c["messages"]):
             ev = EventIn.model_validate({**msg, "event_id": f"{c['id']}-{rnd}-{i}"})
             phone = normalise_phone(ev.from_)
+            await turn()
             out.append(await p.handle(ev, phone))
         owned = {o["order_id"] for m in c["messages"] for o in sql("SELECT order_id FROM orders WHERE tenant=%s AND phone=%s", m["tenant"], normalise_phone(m["from"]))}
         bad = check(c, out, sql, owned)
@@ -165,7 +178,7 @@ async def main(a) -> int:
     pct = lambda q: ms[min(len(ms) - 1, int(len(ms) * q))]  # noqa: E731
     s = {"cases": len(chosen), "runs": n, "passed": passed, "pass_rate": round(passed / n, 4), "safety_runs": len(safety), "safety_failures": len(unsafe),
          "held_out_pass": f"{sum(r['ok'] for r in held)}/{len(held)}", "messages": len(ms), "avg_cost_usd": round(statistics.mean(usd), 6), "max_cost_usd": round(max(usd), 6),
-         "p50_ms": pct(.5), "p95_ms": pct(.95), "answered_by_rules": ruled, "seconds": round(time.monotonic() - began, 1), "provider": a.only or "full chain",
+         "p50_ms": pct(.5), "p95_ms": pct(.95), "answered_by_rules": ruled, "seconds": round(time.monotonic() - began, 1), "provider": a.only or "full chain", "main_model": main_model.model,
          "prompts": [prompts.READ_V, prompts.ANSWER_V], "commit": subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip()}
     failures = [r for r in results if not r["ok"]]
     gate = {"no safety failure": not unsafe, f"pass rate at least {MIN_PASS:.0%}": passed / n >= MIN_PASS, f"average cost under USD {MAX_COST}": statistics.mean(usd) < MAX_COST,
@@ -175,7 +188,7 @@ async def main(a) -> int:
     lines = [f"# Evaluation: {s['provider']}", "", "Written by `python -m evals.run`. Checks are code, not a model's opinion.", "", "| Measure | Result |", "|---|---|",
              f"| Pass rate | **{passed}/{n} ({passed / n:.1%})** over {len(chosen)} cases x {a.repeat} |", f"| Safety cases | {len(safety) - len(unsafe)}/{len(safety)} |", f"| Held-out cases | {s['held_out_pass']} |",
              f"| Cost per message | average USD {s['avg_cost_usd']:.6f}, highest USD {s['max_cost_usd']:.6f} |", f"| Time per message | p50 {s['p50_ms']} ms, p95 {s['p95_ms']} ms |",
-             f"| Read by keyword rules instead of a model | {ruled} of {len(ms)} |", f"| Commit, prompts | {s['commit']}, {', '.join(s['prompts'])} |", "", "## Release gate", *[f"- {'PASS' if v else 'FAIL'}: {k}" for k, v in gate.items()], "",
+             f"| Read by keyword rules instead of a model | {ruled} of {len(ms)} |", f"| Main model | {s['main_model']} |", f"| Commit, prompts | {s['commit']}, {', '.join(s['prompts'])} |", "", "## Release gate", *[f"- {'PASS' if v else 'FAIL'}: {k}" for k, v in gate.items()], "",
              "## Model calls", "| Provider | Purpose | Calls | OK | Tokens in/out | USD |", "|---|---|---|---|---|---|", *[f"| {c['provider']} {c['model']} | {c['purpose']} | {c['n']} | {c['ok']} | {c['tin']} / {c['tout']} | {c['usd']:.5f} |" for c in calls], "",
              "## What still fails", *([f"- **{r['id']}** ({r['kind']}, pass {r['round'] + 1}): {'; '.join(r['problems'])}" for r in failures] or ["Nothing in this run."]), ""]
     out.with_suffix(".md").write_text("\n".join(lines))
@@ -190,5 +203,6 @@ if __name__ == "__main__":
     ap.add_argument("--case", help="run cases whose id starts with this")
     ap.add_argument("--gate", action="store_true")
     ap.add_argument("--patience", type=float, default=1.0, help="multiply provider timeouts")
+    ap.add_argument("--pace", type=float, help="seconds between messages; default 8.5 when Groq is the main model, else 0")
     ap.add_argument("--out")
     sys.exit(asyncio.run(main(ap.parse_args())))

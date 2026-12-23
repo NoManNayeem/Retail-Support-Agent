@@ -72,7 +72,7 @@ curl -X POST localhost:8000/webhook -d '{"event_id":"r1","tenant":"greenleaf","f
 uv sync
 docker compose up -d --wait db
 ./scripts/test.sh                     # all suites in parallel, about 10 seconds; includes kill -9 mid-refund
-uv run python -m evals.run            # needs a model key
+uv run python -m evals.run            # needs a model key; about 11 minutes on Groq's free plan, and once a day
 uv run python -m evals.redteam        # new attacks each time
 uv run python -m evals.media          # damage photos and Bangla voice notes, on the real models
 uv run python scripts/crash_drill.py  # ten refunds, the service killed twice while it pays them
@@ -89,6 +89,7 @@ uv run python -m load.run --user ops:ops-local --user rina:rina-local
 - **Policy is judged by when the customer sent the message,** not when we read it.
 
 ## Known limits
+- **The release check may run on a different model than the live site.** GitHub can use Groq's free key while the live site reads with OpenAI. The safety rules are code, so they hold for both, but a pass there does not measure the live model's answers. The results of the live model are in [reports](reports/eval-chain.md).
 - **The demo webhook accepts unsigned messages** so you can post the samples. Anyone could pose as a phone number, and the data is invented. Set `WEBHOOK_SECRET` to require a signature.
 - Free hosting has a tenth of a CPU and can pause. The service pings itself and the payment mock every ten minutes to stay awake. Under 100 requests at once it answers in about 14 seconds there, against 2 seconds on a laptop ([live](reports/load-live.md), [local](reports/load-local.md)).
 - Follow-up messages (such as "your refund was sent") are stored and shown in the demo chat. No real channel is connected.

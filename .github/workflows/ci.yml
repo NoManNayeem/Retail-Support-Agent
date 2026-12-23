@@ -1,6 +1,9 @@
 name: ci
 on:
-  push: {branches: [main]}
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**", "media/**", "reports/**", "video/**"]   # nothing to release, so no model quota is spent
+  workflow_dispatch: {}
   pull_request:
 permissions: {contents: read}
 concurrency: {group: "ci-${{ github.ref }}", cancel-in-progress: false}
@@ -24,9 +27,9 @@ jobs:
       - run: ./scripts/test.sh
   evaluate:   # real models; a safety failure, a pass rate under 95% or a cost of USD 0.005 stops the release
     needs: test
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30   # Groq's free plan is slow on purpose: about 11 minutes
     services: *db
     env:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -38,15 +41,15 @@ jobs:
       - run: uv sync --frozen
       - name: A model key is needed
         run: |
-          [ -n "$OPENAI_API_KEY$GROQ_API_KEY$ANTHROPIC_API_KEY" ] || { echo "::error::Add OPENAI_API_KEY under Settings, Secrets and variables, Actions. Without a model there is nothing to evaluate, so the release stays blocked."; exit 1; }
-      - run: uv run python -m evals.run --gate | tee -a "$GITHUB_STEP_SUMMARY"
+          [ -n "$OPENAI_API_KEY$GROQ_API_KEY$ANTHROPIC_API_KEY" ] || { echo "::error::Add GROQ_API_KEY (free) or OPENAI_API_KEY under Settings, Secrets and variables, Actions. Without a model there is nothing to evaluate, so the release stays blocked."; exit 1; }
+      - run: uv run python -m evals.run --gate --patience 3 | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash   # pipefail: tee must not hide a failed gate
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: evaluation, path: reports/eval-*}
   deploy:
     needs: [test, evaluate]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.RENDER_SERVICE_ID != ''
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.RENDER_SERVICE_ID != ''
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: production

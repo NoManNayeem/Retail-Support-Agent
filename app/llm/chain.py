@@ -55,6 +55,7 @@ class Provider:
     timeout: float
     key_env: str
     vision: bool = True
+    eyes: str = ""  # the model for photos, when it is a different one
     failures: int = 0
     open_until: float = 0.0
     key: str = field(init=False)
@@ -79,7 +80,7 @@ class Brain:
         e = os.environ.get
         self.providers = [
             Provider("openai", e("OPENAI_MODEL", "gpt-6-luna"), 0.10, 0.50, 6.0, "OPENAI_API_KEY"),
-            Provider("groq", e("GROQ_MODEL", "openai/gpt-oss-120b"), 0.33, 0.71, 4.0, "GROQ_API_KEY", vision=False),
+            Provider("groq", e("GROQ_MODEL", "openai/gpt-oss-120b"), 0.33, 0.71, 4.0, "GROQ_API_KEY", eyes=e("GROQ_VISION_MODEL", "qwen/qwen3.8-27b")),
             Provider("anthropic", e("ANTHROPIC_MODEL", "claude-haiku-5-5"), 0.10, 0.50, 6.0, "ANTHROPIC_API_KEY"),
         ]
 
@@ -163,7 +164,7 @@ class Brain:
             except (ValidationError, ValueError, KeyError, IndexError, TypeError, StopIteration) as e:
                 error = f"bad output: {type(e).__name__}"
             p.result(parsed is not None)
-            calls.append(record(purpose, p.name, p.model, version, parsed is not None, error, int((time.monotonic() - t) * 1000), tin, tout,
+            calls.append(record(purpose, p.name, p.eyes if image and p.eyes else p.model, version, parsed is not None, error, int((time.monotonic() - t) * 1000), tin, tout,
                                 (tin * p.usd_in + tout * p.usd_out) / 1e6))
             if parsed is not None:
                 return parsed, calls
@@ -186,9 +187,12 @@ class Brain:
         return text, d["usage"]["input_tokens"], d["usage"]["output_tokens"]
 
     async def _groq(self, p, system, user, schema, image):
-        d = await self._post("https://api.groq.com/openai/v1/chat/completions", {"Authorization": f"Bearer {p.key}"}, {
-            "model": p.model, "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}], "max_completion_tokens": 1500,
-            "reasoning_effort": "low", "response_format": {"type": "json_schema", "json_schema": {"name": "out", "strict": True, "schema": schema}}})
+        body = {"model": p.model, "reasoning_effort": "low", "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}], "max_completion_tokens": 1500,
+                "response_format": {"type": "json_schema", "json_schema": {"name": "out", "strict": True, "schema": schema}}}
+        if image:
+            body |= {"model": p.eyes, "reasoning_effort": "none"}
+            body["messages"][1]["content"] = [{"type": "text", "text": user}, {"type": "image_url", "image_url": {"url": f"data:{image[0]};base64,{image[1]}"}}]
+        d = await self._post("https://api.groq.com/openai/v1/chat/completions", {"Authorization": f"Bearer {p.key}"}, body)
         return d["choices"][0]["message"]["content"], d["usage"]["prompt_tokens"], d["usage"]["completion_tokens"]
 
     async def _anthropic(self, p, system, user, schema, image):
