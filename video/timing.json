@@ -1,0 +1,250 @@
+{
+ "s01": {
+  "dur": 14.602,
+  "start": 0,
+  "cues": {
+   "torn": 3.77,
+   "thousands": 9.87,
+   "shops": 11.95,
+   "writing": 13.35
+  },
+  "est": false
+ },
+ "s02": {
+  "dur": 12.109,
+  "start": 14.602,
+  "cues": {
+   "behind": 3.11,
+   "Whose": 4.25,
+   "policy": 7.31,
+   "release": 10.51
+  },
+  "est": false
+ },
+ "s03": {
+  "dur": 12.636,
+  "start": 26.71,
+  "cues": {
+   "refund": 4.33,
+   "answers": 6.51,
+   "silence": 8.57,
+   "again": 11.31
+  },
+  "est": false
+ },
+ "s04": {
+  "dur": 9.387,
+  "start": 39.346,
+  "cues": {
+   "two": 4.65,
+   "alone": 5.37
+  },
+  "est": false
+ },
+ "s05": {
+  "dur": 11.839,
+  "start": 48.734,
+  "cues": {
+   "ignore": 1.33,
+   "every": 5.75,
+   "text": 9.43
+  },
+  "est": false
+ },
+ "s06": {
+  "dur": 12.476,
+  "start": 60.573,
+  "cues": {
+   "keys": 2.35,
+   "understanding": 4.57,
+   "lock": 7.99,
+   "Structure": 10.61
+  },
+  "est": false
+ },
+ "s07": {
+  "dur": 9.067,
+  "start": 73.049,
+  "cues": {
+   "reads": 2.91,
+   "decides": 4.59,
+   "enforces": 6.69
+  },
+  "est": false
+ },
+ "s08": {
+  "dur": 12.73,
+  "start": 82.116,
+  "cues": {
+   "request": 5.43,
+   "own": 7.03,
+   "cent": 11.55
+  },
+  "est": false
+ },
+ "s09": {
+  "dur": 15.134,
+  "start": 94.846,
+  "cues": {
+   "Stored": 2.27,
+   "order": 5.63,
+   "read": 6.55,
+   "policy": 9.07,
+   "transaction": 11.41
+  },
+  "est": false
+ },
+ "s10": {
+  "dur": 12.242,
+  "start": 109.98,
+  "cues": {
+   "photo": 3.17,
+   "advice": 6.81,
+   "limit": 8.79
+  },
+  "est": false
+ },
+ "s11": {
+  "dur": 9.602,
+  "start": 122.222,
+  "cues": {
+   "why": 2.67,
+   "click": 4.33,
+   "decided": 7.09
+  },
+  "est": false
+ },
+ "s12": {
+  "dur": 13.03,
+  "start": 131.824,
+  "cues": {
+   "identical": 3.49,
+   "leak": 6.27,
+   "button": 11.27
+  },
+  "est": false
+ },
+ "s13": {
+  "dur": 6.716,
+  "start": 144.854,
+  "cues": {
+   "voice": 3.35,
+   "checks": 5.37
+  },
+  "est": false
+ },
+ "s14": {
+  "dur": 18.63,
+  "start": 151.57,
+  "cues": {
+   "kill": 3.95,
+   "provider": 9.47,
+   "once": 16.39
+  },
+  "est": false
+ },
+ "s15": {
+  "dur": 9.255,
+  "start": 170.201,
+  "cues": {
+   "prove": 3.81,
+   "stops": 6.37
+  },
+  "est": false
+ },
+ "s16": {
+  "dur": 8.07,
+  "start": 179.455,
+  "cues": {
+   "Cost": 2.23,
+   "Speed": 3.67,
+   "stuck": 5.77
+  },
+  "est": false
+ },
+ "s17": {
+  "dur": 13.431,
+  "start": 187.525,
+  "cues": {
+   "graded": 2.67,
+   "attacks": 5.09,
+   "None": 7.53,
+   "trying": 11.55
+  },
+  "est": false
+ },
+ "s18": {
+  "dur": 12.567,
+  "start": 200.955,
+  "cues": {
+   "Python": 3.33,
+   "framework": 8.73
+  },
+  "est": false
+ },
+ "s19": {
+  "dur": 11.84,
+  "start": 213.523,
+  "cues": {
+   "Postgres": 0.35,
+   "data": 1.97,
+   "ledger": 3.51,
+   "queue": 4.25,
+   "broker": 6.01,
+   "commit": 9.33
+  },
+  "est": false
+ },
+ "s20": {
+  "dur": 9.428,
+  "start": 225.363,
+  "cues": {
+   "small": 0.71,
+   "fallbacks": 3.89,
+   "rules": 7.33
+  },
+  "est": false
+ },
+ "s21": {
+  "dur": 5.04,
+  "start": 234.791,
+  "cues": {
+   "containers": 1.65,
+   "command": 2.85
+  },
+  "est": false
+ },
+ "s22": {
+  "dur": 15.734,
+  "start": 239.831,
+  "cues": {
+   "spreads": 2.51,
+   "cells": 4.53,
+   "line": 10.01,
+   "fails": 13.31
+  },
+  "est": false
+ },
+ "s23": {
+  "dur": 11.354,
+  "start": 255.564,
+  "cues": {
+   "pass": 1.21,
+   "one": 4.25,
+   "back": 7.91,
+   "switch": 10.03
+  },
+  "est": false
+ },
+ "s24": {
+  "dur": 12.601,
+  "start": 266.919,
+  "cues": {
+   "read": 1.07,
+   "decide": 2.47,
+   "enforce": 4.45,
+   "keys": 9.57
+  },
+  "est": false
+ }
+}

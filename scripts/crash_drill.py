@@ -18,9 +18,10 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--provider-too", action="store_true")
 ap.add_argument("--project")
 a = ap.parse_args()
-DC = ["docker", "compose", *(["-p", a.project] if a.project else [])]
-APP, PAY, AUTH = "http://localhost:8000", "http://localhost:9000", ("ops", "ops-local")
-db = psycopg.connect("postgresql://owner:owner@localhost:5433/support", autocommit=True, row_factory=dict_row)
+DC = ["docker", "compose", *(["-p", a.project] if a.project else []), *(["-f", "docker-compose.yml", "-f", "docker-compose.demo.yml"] if a.project == "demo" else [])]
+base = 100 if a.project == "demo" else 0  # the demo stack listens 100 ports higher
+APP, PAY, AUTH = f"http://localhost:{8000 + base}", f"http://localhost:{9000 + base}", ("ops", "ops-local")
+db = psycopg.connect(f"postgresql://owner:owner@localhost:{5433 + base}/support", autocommit=True, row_factory=dict_row)
 log, t0 = [], time.monotonic()
 
 
@@ -44,6 +45,8 @@ def provider():
 run = f"drill-{int(time.time())}"
 orders = db.execute("""SELECT * FROM orders o WHERE status='delivered' AND total_bdt>2000 AND payment<>'COD'
     AND NOT EXISTS (SELECT 1 FROM refund_cases r WHERE r.tenant=o.tenant AND r.order_id=o.order_id) ORDER BY order_id LIMIT 10""").fetchall()
+if len(orders) < 10:
+    raise SystemExit(f"Only {len(orders)} orders can still be refunded; the drill needs 10. Start from a fresh database (docker compose down -v).")
 ids = []
 for o in orders:
     ev = f"{run}-{o['tenant']}-{o['order_id']}"

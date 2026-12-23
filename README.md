@@ -26,7 +26,8 @@ curl -X POST localhost:8000/webhook -d '{"event_id":"r1","tenant":"greenleaf","f
 | Refunds that never pay twice | [app/refunds.py](app/refunds.py) |
 | Isolation between brands and customers | [migrations/001_init.sql](migrations/001_init.sql), [app/db.py](app/db.py) |
 | Models, fallbacks, answer checks | [app/llm/chain.py](app/llm/chain.py) |
-| Evaluation, red team, load test | [evals](evals), [load](load/run.py), results in [reports](reports) |
+| Evaluation (65 cases, 3 runs each), red team, photo and voice checks, load test, crash drill | [evals](evals), [load](load/run.py), [crash drill](scripts/crash_drill.py), results in [reports](reports) |
+| Video and screenshots | [media](media/README.md) |
 | Infrastructure, CI, rollback | [render.yaml](render.yaml), [infra](infra/main.tf), [.github/workflows](.github/workflows) |
 | Written parts | [architecture](docs/architecture.md), [code review](docs/code-review.md), [team plan](docs/team-plan.md), [client message](docs/client-message.md), [postmortem](docs/postmortem.md), [AI safety](docs/governance.md) |
 
@@ -44,6 +45,8 @@ docker compose up -d --wait db
 ./scripts/test.sh                     # all suites in parallel, about 10 seconds; includes kill -9 mid-refund
 uv run python -m evals.run            # needs a model key
 uv run python -m evals.redteam        # new attacks each time
+uv run python -m evals.media          # damage photos and Bangla voice notes, on the real models
+uv run python scripts/crash_drill.py  # ten refunds, the service killed twice while it pays them
 uv run python -m load.run --user ops:ops-local --user rina:rina-local
 ```
 **Kill it yourself:** approve a refund, run `docker compose kill app`, then `docker compose up -d`. The Refunds page shows it paid, or waiting for a person with the reason.
@@ -77,4 +80,6 @@ Built with Claude Code (Claude Opus 5.6), which wrote most of the code, tests an
 - **Its answer check accepted "15 days"** because 15 appeared in a policy's date, and accepted the replaced 7-day rule because of "5-7 working days". It now compares time limits, not loose numbers.
 - **Two of its tests could not fail.** We broke the code on purpose in six places, and two breaks went unnoticed.
 - **"Don't cancel" also threw away an earlier address change,** and messages cut off by a crash were never answered. Both were found in review.
+- **A customer who sent a photo with "Ei je chobi" ("here is the photo") was told about privacy.** The prompt read it as asking for personal data. Recording the demo showed it; the prompt is fixed and three cases now cover it.
+- **Its progress line showed a tick on "Confirmed" for a payment nobody could confirm.** Also seen while recording, and fixed.
 - **Its health check said "ok" with an empty database,** which would have let a broken release go live.

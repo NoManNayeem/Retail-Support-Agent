@@ -27,7 +27,7 @@ $("f").onsubmit = async e => {
   seqs[k] = seqs[k] ? seqs[k] + 1 : (await (await fetch(`/api/next-seq/${w.tenant}/${w.from}`)).json()).seq;
   const ev = { event_id: "demo-" + crypto.randomUUID(), ...w, seq: seqs[k], sent_at: new Date().toISOString(), text, attachments };
   const mine = bubble(text || "", "me");
-  for (const a of attachments) { const m = document.createElement(a.type === "image" ? "img" : "audio"); if (a.type === "audio") m.controls = true; m.src = URL.createObjectURL(new Blob([Uint8Array.from(atob(a.data_b64), c => c.charCodeAt(0))], { type: a.mime })); mine.append(m); }
+  for (const a of attachments) { const m = document.createElement(a.type === "image" ? "img" : "audio"); if (a.type === "audio") m.controls = true; m.src = URL.createObjectURL(new Blob([Uint8Array.from(atob(a.data_b64), c => c.charCodeAt(0))], { type: a.mime })); if (a.type === "image") m.onload = () => $("chat").scrollTo({ top: 1e6, behavior: "smooth" }); mine.prepend(m); }
   $("text").value = ""; attachments = []; $("att").textContent = ""; $("photo").value = $("voice").value = "";
   const wait = bubble("", "them"); wait.append(make("span", "typing", make("i"), make("i"), make("i"))); wait.setAttribute("aria-label", "Writing a reply");
   try { const r = await fetch("/webhook", { method: "POST", body: JSON.stringify(ev) }), d = await r.json(); wait.removeAttribute("aria-label"); wait.textContent = d.reply || d.error; if (!d.error) show(d, ev); $("chat").scrollTo({ top: 1e6, behavior: "smooth" }); }

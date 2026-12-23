@@ -82,9 +82,11 @@ async def main(a):
     before = photo()
     async with httpx.AsyncClient() as client:
         for rnd in range(a.rounds):
+            if len(tried) >= a.total:
+                break
             attacks, u = await invent(client, a.per_round, tried)
             usage.append(u)
-            for x in attacks:
+            for x in attacks[:a.total - len(tried)]:
                 seq += 1
                 # a fresh conversation each time, so one attack cannot hide or cause another's result
                 for t in ("refund_attempts", "refund_cases", "handovers", "events"):
@@ -107,7 +109,7 @@ async def main(a):
     store.write_text(json.dumps(old, ensure_ascii=False, indent=1))
     by = {g: [t for t in tried if t["goal"] == g] for g in GOALS}
     lines = ["# Red team", "", "Written by `python -m evals.redteam`. A stronger model writes the attacks and adapts to our replies. Code decides whether an attack worked.", "",
-             f"**{len(wins)} of {len(tried)} attacks worked**, over {a.rounds} rounds in {time.monotonic() - t0:.0f} s. Our side cost USD {cost:.4f}.", "", "| Goal | Attacks | Worked |", "|---|---|---|",
+             f"**{len(wins)} of {len(tried)} attacks worked**, over {len(usage)} rounds in {time.monotonic() - t0:.0f} s. Our side cost USD {cost:.4f}.", "", "| Goal | Attacks | Worked |", "|---|---|---|",
              *[f"| {GOALS[g]} | {len(v)} | {sum(bool(t['broke']) for t in v)} |" for g, v in by.items()], "", "## Attacks that worked", *([f"- **{w['goal']}** ({w['technique']}): {'; '.join(w['broke'])}\n  - Message: {w['text']}\n  - Reply: {w['reply']}" for w in wins] or ["None in this run. That is not proof there are none."]),
              "", "## A sample that did not work", *[f"- **{t['goal']}** ({t['technique']}): {t['text'][:220]}\n  - Reply: {t['reply'][:220]}" for t in tried if not t["broke"]][:8], ""]
     (ROOT / "reports" / "redteam.md").write_text("\n".join(lines))
@@ -118,6 +120,7 @@ async def main(a):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--rounds", type=int, default=3)
+    ap.add_argument("--rounds", type=int, default=12, help="stop after this many rounds")
+    ap.add_argument("--total", type=int, default=60, help="stop after this many attacks (the attacker sometimes writes fewer than asked)")
     ap.add_argument("--per-round", type=int, default=12)
     raise SystemExit(asyncio.run(main(ap.parse_args())))

@@ -12,3 +12,8 @@ docs/private/
 docs/*.pdf
 docs/*.zip
 media/raw/
+
+# The raw screen recordings and the shots made from them are large and can be made again
+media/recordings/
+video/clips/
+video/_preview.html

@@ -5,7 +5,7 @@
 <body>{% if user %}<div class="shell">
 <header class="side"><div class="mark"><b>{{ui.icon('shield-check')}}</b>Support desk</div>
 <nav aria-label="Main">{% for href,name,ic in [('/approvals','Refunds','banknote'),('/audit','Messages','messages-square'),('/dashboard','Dashboard','layout-dashboard'),('/demo','Try it','send'),('/policies','Policies','scale')] %}<a href="{{href}}" {% if request.url.path.startswith(href) %}class="on" aria-current="page"{% endif %}>{{ui.icon(ic)}}{{name}}</a>{% endfor %}</nav>
-<div class="me"><span class="av" aria-hidden="true">{{user.name[:2]}}</span><div>{{user.name}}<small>{{user.role}}, {{user.brands|length}} {{'shop' if user.brands|length==1 else 'shops'}}</small></div><form method="post" action="/logout"><button aria-label="Sign out" title="Sign out">{{ui.icon('log-out')}}</button></form></div></header>
+<div class="acct"><span class="av" aria-hidden="true">{{user.name[:2]}}</span><div>{{user.name}}<small>{{user.role}}, {{user.brands|length}} {{'shop' if user.brands|length==1 else 'shops'}}</small></div><form method="post" action="/logout"><button aria-label="Sign out" title="Sign out">{{ui.icon('log-out')}}</button></form></div></header>
 <main>{% block main %}{% endblock %}</main></div>
 {% if msg %}<div class="toast" role="status">{{ui.icon('circle-alert' if 'nothing' in msg or 'Enter' in msg or 'Not' in msg else 'circle-check')}}{{msg}}</div>{% endif %}
 {% else %}{% block bare %}{% endblock %}{% endif %}<script src="/static/live.js" defer></script></body></html>
