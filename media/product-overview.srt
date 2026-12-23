@@ -207,7 +207,7 @@ The approver sees the message, the photo, and why it needs them.
 One click.
 
 53
-00:02:13,039 --> 00:02:16,669
+00:02:12,739 --> 00:02:16,369
 And the full history shows who decided what, and when.
 
 54
@@ -263,173 +263,173 @@ It asks the provider first:
 did this go through?
 
 67
-00:03:00,269 --> 00:03:01,639
+00:02:59,269 --> 00:03:00,639
 Ten refunds.
 
 68
-00:03:02,109 --> 00:03:03,779
+00:03:01,109 --> 00:03:02,779
 Each paid exactly once.
 
 69
-00:03:04,599 --> 00:03:08,559
+00:03:03,699 --> 00:03:07,659
 And if the provider loses its own records, so nobody can prove what
 
 70
-00:03:08,559 --> 00:03:09,459
+00:03:07,659 --> 00:03:08,559
 happened?
 
 71
-00:03:09,999 --> 00:03:12,749
+00:03:09,099 --> 00:03:11,849
 It stops, and asks a person.
 
 72
-00:03:13,999 --> 00:03:15,669
+00:03:13,099 --> 00:03:14,769
 Operations can watch it live.
 
 73
-00:03:15,879 --> 00:03:17,089
+00:03:14,979 --> 00:03:16,189
 Cost per message.
 
 74
-00:03:17,319 --> 00:03:18,079
+00:03:16,419 --> 00:03:17,179
 Speed.
 
 75
-00:03:18,079 --> 00:03:21,029
+00:03:17,179 --> 00:03:20,129
 And anything stuck, shop by shop.
 
 76
-00:03:22,299 --> 00:03:23,409
+00:03:21,399 --> 00:03:22,509
 And it is measured.
 
 77
-00:03:23,579 --> 00:03:26,409
+00:03:22,679 --> 00:03:25,509
 A hundred and ninety-five graded test runs, all passed.
 
 78
-00:03:26,679 --> 00:03:29,289
+00:03:25,779 --> 00:03:28,389
 Sixty attacks, written by a stronger model.
 
 79
-00:03:29,479 --> 00:03:30,379
+00:03:28,579 --> 00:03:29,479
 None worked.
 
 80
-00:03:30,979 --> 00:03:32,849
+00:03:30,079 --> 00:03:31,949
 That doesn't prove it's unbreakable.
 
 81
-00:03:32,959 --> 00:03:33,969
+00:03:32,059 --> 00:03:33,069
 So we keep trying.
 
 82
-00:03:35,730 --> 00:03:36,980
+00:03:34,830 --> 00:03:36,080
 What is it built with?
 
 83
-00:03:38,710 --> 00:03:41,040
+00:03:37,810 --> 00:03:40,140
 Python and FastAPI:
 
 84
-00:03:41,370 --> 00:03:43,420
+00:03:40,470 --> 00:03:42,520
 small, typed, easy to audit.
 
 85
-00:03:43,550 --> 00:03:46,751
+00:03:42,650 --> 00:03:45,850
 No agent framework, because it hides the control flow you have to
 
 86
-00:03:46,751 --> 00:03:47,651
+00:03:45,850 --> 00:03:46,751
 defend.
 
 87
-00:03:48,298 --> 00:03:49,918
+00:03:47,397 --> 00:03:49,018
 Postgres does three jobs:
 
 88
-00:03:49,918 --> 00:03:52,457
+00:03:49,018 --> 00:03:51,557
 data, refund ledger, and queue.
 
 89
-00:03:52,457 --> 00:03:55,117
+00:03:51,557 --> 00:03:54,217
 A separate message broker is faster.
 
 90
-00:03:55,117 --> 00:03:59,128
+00:03:54,217 --> 00:03:58,228
 But a refund and its record must commit together, or not at all.
 
 91
-00:04:00,138 --> 00:04:03,408
+00:03:59,237 --> 00:04:02,508
 And a small model, because reading one sentence doesn't need a giant.
 
 92
-00:04:03,478 --> 00:04:05,268
+00:04:02,578 --> 00:04:04,367
 Two fallbacks stand behind it.
 
 93
-00:04:05,418 --> 00:04:08,427
+00:04:04,518 --> 00:04:07,527
 If every model is down, simple rules call a person.
 
 94
-00:04:09,566 --> 00:04:12,596
+00:04:08,665 --> 00:04:11,695
 On a laptop, it's three containers and one command.
 
 95
-00:04:14,605 --> 00:04:17,695
+00:04:13,705 --> 00:04:16,795
 At a million messages a day, the design spreads out.
 
 96
-00:04:17,906 --> 00:04:21,656
+00:04:17,005 --> 00:04:20,755
 Shops are grouped into cells, each with its own database, queue
 
 97
-00:04:21,826 --> 00:04:22,725
+00:04:20,925 --> 00:04:21,825
 and workers.
 
 98
-00:04:22,766 --> 00:04:26,086
+00:04:21,865 --> 00:04:25,185
 One customer's messages stay in line, while thousands run side by
 
 99
-00:04:26,086 --> 00:04:26,925
+00:04:25,185 --> 00:04:26,026
 side.
 
 100
-00:04:26,925 --> 00:04:29,255
+00:04:26,026 --> 00:04:28,355
 And if one cell fails, the others keep going.
 
 101
-00:04:30,340 --> 00:04:33,410
+00:04:29,439 --> 00:04:32,509
 Every change must pass the tests and the evaluation.
 
 102
-00:04:33,680 --> 00:04:36,150
+00:04:32,779 --> 00:04:35,250
 It goes to one cell first, then the rest.
 
 103
-00:04:36,380 --> 00:04:38,180
+00:04:35,480 --> 00:04:37,279
 If alarms fire, it rolls back.
 
 104
-00:04:38,180 --> 00:04:40,530
+00:04:37,279 --> 00:04:39,629
 And every action has an off switch.
 
 105
-00:04:41,694 --> 00:04:43,104
+00:04:40,793 --> 00:04:42,204
 Let the model read.
 
 106
-00:04:43,533 --> 00:04:44,484
+00:04:42,633 --> 00:04:43,584
 Let code decide.
 
 107
-00:04:45,014 --> 00:04:46,544
+00:04:44,113 --> 00:04:45,644
 Let the database enforce.
 
 108
-00:04:47,074 --> 00:04:50,914
+00:04:46,173 --> 00:04:50,014
 That is how you give an assistant real work, without giving it the
 
 109
-00:04:50,914 --> 00:04:51,814
+00:04:50,014 --> 00:04:50,913
 keys.

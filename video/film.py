@@ -29,20 +29,20 @@ PH, DK, WIDE = (40, 32, 470, 1016), (540, 32, 1350, 1016), (0, 0, 1920, 1080)
 TYPE, CHAT, SPLIT, FULL = (300, 700, 1.34), (300, 380, 1.34), (960, 540, 1), (960, 540, 1)
 LIVE = {
     "ask": {"len": 13.9, "boxes": {"phone": PH, "desk": DK}, "voice": [("s08", 0, 99, .35)],
-            "cam": [(0, *SPLIT), (.5, *TYPE), (3.4, *CHAT), (5.6, *SPLIT), (8.3, 1250, 420, 1.3)],
+            "cam": [(0, *SPLIT), (.5, *TYPE), (3.4, *CHAT), (4.9, *SPLIT), (7.7, 1250, 400, 1.3), (10.9, 1250, 620, 1.3)],
             "says": [(.3, "Live: a real customer message, in Banglish"), (3.5, "The model turns it into a typed request"), (6.5, "The staff screen shows it straight away"), (9.6, "Every step is on record, with its cost")]},
-    "refund": {"len": 26, "boxes": {"phone": PH, "desk": DK}, "voice": [("s10", 0, 99, .35), ("s11", 0, 4.6, 12.592), ("s11", 4.75, 99, 21.7)],
-               "cam": [(0, *TYPE), (2.9, *CHAT), (4.3, 300, 640, 1.3), (6.6, 300, 520, 1.3), (9.6, *SPLIT), (11.6, 1300, 330, 1.32), (16.9, *SPLIT), (22.2, 1250, 520, 1.22)],
+    "refund": {"len": 26, "boxes": {"phone": PH, "desk": DK}, "voice": [("s10", 0, 99, .35), ("s11", 0, 4.6, 12.592), ("s11", 4.75, 99, 21.4)],
+               "cam": [(0, *TYPE), (2.9, *CHAT), (4.3, 300, 640, 1.3), (6.6, 300, 520, 1.3), (9.6, *SPLIT), (11.6, 1300, 330, 1.32), (16.9, *SPLIT), (21.9, 1250, 480, 1.24)],
                "says": [(.3, "A torn saree"), (3.9, "The policy asks for a photo"), (9.0, "Above the limit: a person must decide"), (11.4, "It appears on the staff screen by itself"), (16.6, "One click. The payment goes out"), (21.0, "Paid, and the customer is told"), (23.2, "Who decided what, and when")]},
     "isolate": {"len": 14.2, "boxes": {"phone": PH, "desk": DK}, "voice": [("s12", 0, 99, .35)],
-                "cam": [(0, *SPLIT), (.5, *TYPE), (2.3, *CHAT), (6.8, 300, 620, 1.3), (11.6, *SPLIT)],
+                "cam": [(0, *SPLIT), (.5, *TYPE), (2.3, *CHAT), (6.9, *SPLIT), (7.7, 300, 640, 1.3), (11.3, *SPLIT)],
                 "says": [(.3, "Another shop's order number"), (3.6, "Then one that does not exist"), (6.6, "Same answer. Nothing leaks"), (8.2, "“I am the manager…”"), (11.2, "No refund, no approval, nothing to press")]},
-    "voice": {"len": 10.8, "lead": .8, "boxes": {"phone": PH, "desk": DK}, "voice": [("s13", 0, 1.3, .25), ("s13", 2.0, 99, 6.0)], "mic": 1.75,
+    "voice": {"len": 10.8, "lead": .8, "boxes": {"phone": PH, "desk": DK}, "voice": [("s13", 0, 1.3, .25), ("s13", 2.0, 99, 6.0)], "mic": 1.62,
               "cam": [(0, *TYPE), (6.2, *CHAT), (9.0, *SPLIT)],
               "says": [(.3, "Recording a Bangla voice message"), (6.1, "Written down, then the same checks")]},
-    "kill": {"len": 22.1, "fast": (13.2, 25.6, 3), "boxes": {"term": (40, 32, 708, 1016), "desk": (772, 32, 1108, 1016)}, "voice": [("s14", 0, 4.65, .1), ("s14", 4.7, 5.7, 7.75), ("s14", 5.9, 12.4, 9.1), ("s14", 12.9, 99, 17.9)],
-             "cam": [(0, 640, 420, 1.3), (4.6, *SPLIT), (18.0, 700, 480, 1.14)],
-             "says": [(.3, "Ten refunds, really being paid"), (3.55, "Killed"), (4.7, "Starting again"), (7.9, "Killed again"), (9.3, "It asks the provider before it pays"), (18.4, "Ten refunds. Each paid exactly once")]},
+    "kill": {"len": 21.2, "fast": (13.2, 22.6, 3), "boxes": {"term": (40, 32, 708, 1016), "desk": (772, 32, 1108, 1016)}, "voice": [("s14", 0, 4.65, .1), ("s14", 4.7, 5.7, 7.75), ("s14", 5.9, 12.4, 9.1), ("s14", 12.9, 99, 16.9)],
+             "cam": [(0, 640, 420, 1.3), (4.6, *SPLIT), (17.0, 700, 480, 1.14)],
+             "says": [(.3, "Ten refunds, really being paid"), (3.55, "Killed"), (4.7, "Starting again"), (7.9, "Killed again"), (9.3, "It asks the provider before it pays"), (17.4, "Ten refunds. Each paid exactly once")]},
     "stuck": {"len": 9.4, "top": True, "boxes": {"desk": WIDE}, "voice": [("s15", 0, 99, .35)], "cam": [(0, *FULL), (.6, 1040, 620, 1.14)],
               "says": [(.3, "The provider lost its records"), (6.4, "So it stops, and asks a person")]},
     "dash": {"len": 8.3, "boxes": {"desk": WIDE}, "voice": [("s16", 0, 99, .35)], "cam": [(0, *FULL), (1.9, 1150, 640, 1.2), (5.0, 1000, 460, 1.2)],
@@ -68,6 +68,10 @@ def take_time(i, t):
     """Finished-scene second to take second."""
     s = LIVE[i]
     t = max(0, t - s.get("lead", 0))
+    for a, b, x in s.get("cuts", ()):
+        if t < (b - a) / x:
+            return a + t * x
+        t -= (b - a) / x
     if "fast" in s:
         a, b, x = s["fast"]
         return t if t < a else a + (t - a) * x if t < a + (b - a) / x else b + t - a - (b - a) / x
@@ -118,7 +122,9 @@ def rounded(w, h, r):
 
 
 def live(i, d):
-    s, take = LIVE[i], json.loads((TAKES / i / "take.json").read_text())
+    s = LIVE[i]
+    take = None if "cuts" in s else json.loads((TAKES / i / "take.json").read_text())
+    film = cv2.VideoCapture(str(TAKES.parent / f"{i}.mp4")) if "cuts" in s else None  # a plain recording, 30 frames a second
     sw, sh = round(W * K), round(H * K)
     y, x = np.mgrid[0:sh, 0:sw].astype(np.float32)
     k = np.clip(np.hypot(x - sw * .3, y - sh * .3) / (sw * .8), 0, 1)[..., None]
@@ -146,7 +152,16 @@ def live(i, d):
     for n in range(frames(i)):
         t = n / FPS
         tt = take_time(i, t)
-        for who, (bx, by, bw, bh, m, under) in boxes.items():
+        if film:
+            want, im = int(tt * 30), None
+            while film.get(cv2.CAP_PROP_POS_FRAMES) <= want:
+                ok, x = film.read()
+                if not ok:
+                    break
+                im = x
+            if im is not None:
+                stage[:] = cv2.resize(im, (sw, sh), interpolation=cv2.INTER_AREA)
+        for who, (bx, by, bw, bh, m, under) in ({} if film else boxes).items():
             fr = take["frames"][who]
             while idx[who] + 1 < len(fr) and fr[idx[who] + 1][0] <= tt:
                 idx[who] += 1
@@ -158,8 +173,8 @@ def live(i, d):
         for key in s["cam"][1:]:
             u = min(1, max(0, (t - key[0]) / 1.05))
             cam += (np.array(key[1:]) - cam) * (u * u * u * (u * (6 * u - 15) + 10))
-        z = cam[2]
-        cx, cy = np.clip(cam[0], W / 2 / z, W - W / 2 / z), np.clip(cam[1], H / 2 / z, H - H / 2 / z)
+        z = cam[2] * (1.022 - .022 * np.cos(2 * np.pi * t / 11))  # like a hand-held shot: a slow drift that never stops
+        cx, cy = np.clip(cam[0] + 9 * np.sin(t * .8), W / 2 / z, W - W / 2 / z), np.clip(cam[1] + 7 * np.sin(t * .63 + 1), H / 2 / z, H - H / 2 / z)
         f = z / K
         img = cv2.warpAffine(stage, np.array([[f, 0, W / 2 - cx * z], [0, f, H / 2 - cy * z]]), (W, H), flags=cv2.INTER_CUBIC if f > .8 else cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) if f > .68 else cv2.resize(stage, (W, H), interpolation=cv2.INTER_AREA)
 
@@ -232,7 +247,7 @@ def audio(d):
                 for t, what in kinds:
                     if what == "kill":
                         add(fx, fx_of("cine_hit"), START[i] + scene_time(i, t), .5)
-                add(fx, fx_of("ui_success"), START[i] + 18.5, .5)
+                add(fx, fx_of("ui_success"), START[i] + 17.4, .5)
         else:
             for f in FX[i]:
                 a = fx_of(f[0])
@@ -257,7 +272,7 @@ def audio(d):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", f, "-af", "loudnorm=I=-15:TP=-1.5:LRA=11", "-ar", str(SR), d / "mix.wav"], check=True)
 
 
-def pills(d):
+def pills(d, scenes=None):
     from playwright.sync_api import sync_playwright
     css = "".join(f"@font-face{{font-family:'{k}';src:url(file://{v});font-weight:100 900}}" for k, v in preview.FONTS.items())
     (d / "pill.html").write_text(f"<style>{css}body{{margin:0;background:none}}#p{{display:inline-block;padding:15px 30px 17px;border-radius:18px;background:#0b1512ee;color:#fff;font:600 38px 'Bricolage Grotesque Variable';letter-spacing:-.01em;border:1.5px solid #ffffff26}}</style><span id=p></span>")
@@ -265,7 +280,7 @@ def pills(d):
         pg = p.chromium.launch().new_page(viewport={"width": 1500, "height": 200})
         pg.goto(f"file://{d}/pill.html")
         pg.evaluate("document.fonts.load('600 38px \"Bricolage Grotesque Variable\"')")
-        for name, text in [(f"{i}_{n}", x) for i, s in LIVE.items() for n, (_, x) in enumerate(s["says"])] + [("fast", "Waiting, shown at 3× speed")]:
+        for name, text in [(f"{i}_{n}", x) for i, s in (scenes or LIVE).items() for n, (_, x) in enumerate(s["says"])] + [("fast", "Waiting, shown at 3× speed")]:
             pg.evaluate("t => { document.getElementById('p').textContent = t }", text)
             pg.locator("#p").screenshot(path=d / f"{name}.png", omit_background=True)
 
@@ -309,5 +324,5 @@ if __name__ == "__main__":
     subtitles()
     (d / "list.txt").write_text("".join(f"file '{d / i}.mp4'\n" for i in ORDER))
     if all((d / f"{i}.mp4").exists() for i in ORDER):
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", d / "list.txt", "-i", d / "mix.wav", "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "22", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUT / "product-overview.mp4"], check=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", d / "list.txt", "-i", d / "mix.wav", "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "24", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUT / "product-overview.mp4"], check=True)
         print("\n", OUT / "product-overview.mp4", f"{(OUT / 'product-overview.mp4').stat().st_size / 1e6:.1f} MB")

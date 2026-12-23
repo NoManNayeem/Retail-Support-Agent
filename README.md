@@ -9,8 +9,8 @@ Answers order messages in Bangla, English and Banglish for three brands, and han
 
 One real session, sped up: the customer's phone on the left, the staff screen on the right.
 
-- **[The film (4:54, with voice)](media/product-overview.mp4)**: the problem, the design, the product used live, the service killed twice while it pays ten refunds, and how it scales.
-- **[Every feature working (3:58, captions only)](media/feature-demo.mp4)**: also two approvers at once, messages out of order, a policy change, off switches, and all models down.
+- **[The film (4:53, with voice)](media/product-overview.mp4)**: the problem, the design, the product used live, the service killed twice while it pays ten refunds, and how it scales.
+- **[Five more features (1:09)](media/feature-demo.mp4)**: two approvers at once, messages out of order, a policy change, off switches, and all models down.
 
 ## Screenshots
 On a phone, the first two show the phone layout.

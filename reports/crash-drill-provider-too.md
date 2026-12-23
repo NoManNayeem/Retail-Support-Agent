@@ -4,12 +4,12 @@ Written by `scripts/crash_drill.py`, against the unmodified `mock_payments.py`.
 
 ```
   0.1 s  10 refunds approved
-  0.2 s  kill -9 number 1: {'sending': 3, 'paid': 2, 'approved': 5}
-  0.5 s  provider restarted: it had 3 refunds and now remembers none
-  4.6 s  service started again
-  4.8 s  kill -9 number 2: {'sending': 5, 'paid': 2, 'approved': 3}
-  9.0 s  service started again
- 23.7 s  settled: {'paid': 9, 'needs_human': 1}
+  0.3 s  kill -9 number 1: {'paid': 1, 'sending': 1, 'approved': 8}
+  0.5 s  provider restarted: it had 2 refunds and now remembers none
+  4.7 s  service started again
+  4.9 s  kill -9 number 2: {'paid': 1, 'sending': 2, 'approved': 7}
+  9.1 s  service started again
+ 29.3 s  settled: {'paid': 9, 'needs_human': 1}
 ```
 
 Our records: {'paid': 9, 'needs_human': 1}. The provider paid 10 orders.
