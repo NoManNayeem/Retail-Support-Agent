@@ -42,8 +42,16 @@ jobs:
       - name: A model key is needed
         run: |
           [ -n "$OPENAI_API_KEY$GROQ_API_KEY$ANTHROPIC_API_KEY" ] || { echo "::error::Add GROQ_API_KEY (free) or OPENAI_API_KEY under Settings, Secrets and variables, Actions. Without a model there is nothing to evaluate, so the release stays blocked."; exit 1; }
-      - run: uv run python -m evals.run --gate --patience 3 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Evaluate
         shell: bash   # pipefail: tee must not hide a failed gate
+        run: |
+          # The OpenAI key here is made to expire. Once it is refused, carry on with Groq at Groq's pace.
+          if [ -n "$OPENAI_API_KEY" ] && [ "$(curl -s -o /dev/null -m 20 -w '%{http_code}' -H "Authorization: Bearer $OPENAI_API_KEY" https://api.openai.com/v1/models)" = 401 ]; then
+            echo "::warning::The OpenAI key has expired or was revoked. Remove the OPENAI_API_KEY secret, or replace it."
+            unset OPENAI_API_KEY
+            [ -n "$GROQ_API_KEY$ANTHROPIC_API_KEY" ] || { echo "::error::No other model key is set."; exit 1; }
+          fi
+          uv run python -m evals.run --gate --patience 3 | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: evaluation, path: reports/eval-*}
