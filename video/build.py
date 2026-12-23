@@ -1,6 +1,6 @@
 """Puts the film together in DreamStudio: drawn scenes, captions, music and sound, all placed on the spoken words.
 
-The recorded shots are added after the export by finish.py: the studio sometimes shows a clip black or frozen.
+The studio's preview can show a clip black when the computer is short of memory; its export decodes clips separately.
 """
 import json
 import re
@@ -62,10 +62,11 @@ def script(i):
     return f"{(HERE / 'kit.js').read_text()}\n{head}{act}\nICON = {json.dumps(icons)}; Q = {json.dumps(TM[i]['cues'])}; D = {TM[i]['dur']};\nreturn {{ draw(ctx, t) {{ g = ctx; T = t; ctx.save(); S.{i}(); ctx.restore(); }} }};"
 
 
-def scenes(old):
+def scenes(clips, old):
     out = []
     for i, n in N:
-        over = [{"id": f"{i}-art", "type": "script", "code": script(i)}]
+        over = [{"id": f"{i}-clip", "type": "video", "src": clips[i], "at": 0, "start": 0, "volume": 0, "size": ["100%", "100%"], "position": ["50%", "50%"], "fit": "cover"}] if i in CLIPS else []
+        over.append({"id": f"{i}-art", "type": "script", "code": script(i)})
         s = {"id": i, "narration": n, "overlay": over, "environment": {"ground": False}, "transition": {"type": "cut"},
              "sounds": [{"src": f"sfx:{f[0]}", "at": when(i, f[1]), "volume": f[2], **({"duration": f[3]} if len(f) > 3 else {})} for f in FX[i]]}
         if i in MUSIC and i != "s01":
@@ -81,9 +82,15 @@ def scenes(old):
 
 if __name__ == "__main__":
     S, ID = Studio(), Path("/tmp/ds/id").read_text().strip()
+    clips = {}
+    for i in sorted(CLIPS):
+        f = HERE / f"clips/{i}.mp4"
+        name = f"{i}-{int(f.stat().st_mtime)}.mp4"
+        have = (Path.home() / f"DreamStudio/projects/{ID}/assets/{name}").exists()
+        clips[i] = f"assets/{name}" if have else S("import_asset", id=ID, path=str(f), name=name, license="own work")["src"]
     old = {s["id"]: s for s in json.loads((Path.home() / f"DreamStudio/projects/{ID}/project.json").read_text())["scenes"]}
     m, at, v = MUSIC["s01"]
     r = S("patch_project", id=ID, ops=[{"op": "add", "path": "/music", "value": {"src": f"music:{m}", "offset": at, "volume": v, "duck": True, "fadeIn": .6, "fadeOut": 2.5}},
                                        {"op": "add", "path": "/mix", "value": "cinematic"}, {"op": "add", "path": "/soundDesign", "value": "off"},
-                                       {"op": "replace", "path": "/scenes", "value": scenes(old)}])
+                                       {"op": "replace", "path": "/scenes", "value": scenes(clips, old)}])
     print(json.dumps({k: v for k, v in r.items() if k != "timing"})[:3000], r.get("timing", {}).get("duration"))

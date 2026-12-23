@@ -2,7 +2,33 @@
 
 Answers order messages in Bangla, English and Banglish for three brands, and handles cancellations, address changes, refunds and handover to a person. **The model reads the message. Code decides what happens. The database makes the dangerous mistakes impossible.**
 
-**Live URL:** added at deployment. Staff sign-in details are in the submission email.
+**Live URL:** not deployed yet. Everything below runs on one computer with Docker and an OpenAI key.
+
+## See it work
+<a href="media/feature-demo.mp4"><img src="media/refund.gif" width="100%" alt="A customer reports a torn saree, sends a photo, a person approves the refund, and it is paid"></a>
+
+A torn saree, from the first message to the payment. **[Watch every feature working (4 minutes)](media/feature-demo.mp4)**: refund with a photo, approval, two approvers at once, messages out of order, shop isolation, an attack, a Bangla voice note, a policy change, off switches, all models down, the service killed while paying, and the dashboard.
+
+## Screenshots
+On a phone, the first two show the phone layout.
+
+<picture><source media="(max-width: 767px)" srcset="media/screenshots/m-approvals.png"><img src="media/screenshots/approvals.png" width="100%" alt="Refunds waiting for a person, with the customer's message, the photo and the reason"></picture>
+<p align="center"><sub><b>Refunds:</b> the message, the photo, why a person is needed, and one decision</sub></p>
+
+<picture><source media="(max-width: 767px)" srcset="media/screenshots/m-dashboard.png"><img src="media/screenshots/dashboard.png" width="100%" alt="Dashboard with cost, speed, waiting refunds and alerts"></picture>
+<p align="center"><sub><b>Dashboard:</b> cost and speed against their limits, waiting refunds, alerts</sub></p>
+
+<p align="center">
+<a href="media/screenshots/demo-photo.png"><img src="media/screenshots/demo-photo.png" width="400" alt="Customer chat with a damage photo, beside the decision"></a>
+<a href="media/screenshots/voice.png"><img src="media/screenshots/voice.png" width="400" alt="A Bangla voice note, its transcript and the decision"></a>
+<a href="media/screenshots/two-approvers.png"><img src="media/screenshots/two-approvers.png" width="400" alt="Two people approve the same refund; the second is told their click changed nothing"></a>
+<a href="media/screenshots/out-of-order.png"><img src="media/screenshots/out-of-order.png" width="400" alt="Two messages in the wrong order, then a duplicate, handled once"></a>
+<a href="media/screenshots/crash-drill.png"><img src="media/screenshots/crash-drill.png" width="400" alt="The service is killed twice while paying ten refunds; every check passes"></a>
+<a href="media/screenshots/trace.png"><img src="media/screenshots/trace.png" width="400" alt="The full record behind one refund"></a>
+<a href="media/screenshots/policies.png"><img src="media/screenshots/policies.png" width="400" alt="Policy versions and off switches"></a>
+<a href="media/screenshots/audit.png"><img src="media/screenshots/audit.png" width="400" alt="Every message and its reply"></a>
+</p>
+<p align="center"><sub>Damage photo, voice note, two approvers at once, messages out of order, killed while paying, full record, policies and switches, all messages. Select one to enlarge.</sub></p>
 
 ## Run it (about 5 minutes)
 You need Docker.

@@ -75,7 +75,7 @@ def render(sid):
     OUT.mkdir(exist_ok=True)
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                            "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-                           "-c:v", "libx264", "-crf", "13", "-preset", "veryfast", "-g", "15", "-movflags", "+faststart", str(OUT / f"{sid}.mp4")], stdin=subprocess.PIPE)
+                           "-c:v", "libx264", "-crf", "16", "-preset", "veryfast", "-g", "1", "-movflags", "+faststart", str(OUT / f"{sid}.mp4")], stdin=subprocess.PIPE)
     cap = idx = frame = None
     cur = None
     for f in range(int(dur * FPS) + 8):

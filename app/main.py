@@ -193,7 +193,7 @@ async def approvals_page(request: Request, msg: str = "", user: User = Depends(s
 async def approvals_form(case_id: str, action: str = Form(), note: str = Form(""), token: str = Form(), user: User = Depends(staff.current)):
     csrf(user, token)
     code, out = await act_on_case(user, case_id, action, note)
-    text = {200: "Saved.", 409: f"Already handled: {out.get('state', 'no longer waiting')} {('by ' + out['by']) if out.get('by') else ''}. Your click changed nothing.",
+    text = {200: "Saved.", 409: f"Already handled: {out.get('state', 'no longer waiting')} {('by ' + out['by'].removeprefix('human:')) if out.get('by') else ''}. Your click changed nothing.",
             422: "Enter the provider reference or evidence you checked."}.get(code, "Not found.")
     from urllib.parse import quote
     return RedirectResponse(f"/approvals?msg={quote(text)}", 303)

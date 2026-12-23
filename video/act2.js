@@ -11,13 +11,13 @@ S.s07 = () => { C = LIGHT; ground(LIGHT);
 };
 // The line of large type under a recording. Each entry appears on its word and is replaced by the next.
 const under = (list, y = 992, size = 64) => list.forEach(([t0, s, ic, col], i) => { const z = i < list.length - 1 ? q(list[i + 1][0], -.12) : D + 9; if (T < q(t0) - .3 || T > z) return; al(1 - cl((T - z + .2) / .2), () => { const w = tw(s, size, 660), x = 960 - w / 2 + (ic ? 46 : 0); if (ic) at(x - 62, y, b(t0, .5, -.1), () => icon(ic, 0, 0, size * 1.05, col || C.go, { lw: 2 })); rise(s, x, y, size, q(t0, -.1), C.ink, { w: 660, gap: .05 }); }); });
-S.s08 = () => { C = LIGHT; ground(LIGHT, { dots: false }); under([[.3, 'Bangla, in English letters', 'message-circle'], ['request', 'Turned into a typed request', 'cpu'], ['own', 'Only their own order', 'user'], ['cent', 'About 1 second. $0.0001', 'zap', C.wait]]); };
-S.s10 = () => { C = LIGHT; ground(LIGHT, { dots: false }); under([[.3, 'A torn saree', 'message-circle'], ['photo', 'Policy asks for a photo', 'image'], ['advice', 'The photo check only advises', 'eye', C.wait], ['limit', 'Above the limit: a person decides', 'user']]); };
-S.s11 = () => { C = LIGHT; ground(LIGHT, { dots: false }); under([[.3, 'Everything on one card', 'eye'], ['why', 'Why it needs a person', 'triangle-alert', C.wait], ['click', 'Approved once, paid once', 'check'], ['decided', 'Who decided what, and when', 'file-text']]); };
-S.s12 = () => { C = LIGHT; ground(LIGHT, { dots: false }); under([[.3, 'Another shop’s order?', 'search', C.wait], ['identical', 'Exists or not: the same answer', 'shield-check'], ['leak', 'No leak', 'lock'], [q('button', -2.6), '“I am the manager…”', 'triangle-alert', C.stop], ['button', 'Nothing to press', 'ban', C.stop]]); };
-S.s13 = () => { C = LIGHT; ground(LIGHT, { dots: false }); under([[.3, 'Spoken Bangla', 'mic'], ['checks', 'Same path, same checks', 'shield-check']]); };
-S.s15 = () => { C = LIGHT; ground(LIGHT, { dots: false }); under([[.3, 'The provider lost its records', 'triangle-alert', C.wait], ['stops', 'So it stops, and asks', 'hand', C.stop]]); };
-S.s16 = () => { C = LIGHT; ground(LIGHT, { dots: false }); under([[.3, 'Live, shop by shop', 'gauge'], ['Cost', 'Cost per message', 'banknote'], ['Speed', 'Speed of replies', 'zap'], ['stuck', 'Anything stuck', 'triangle-alert', C.wait]]); };
+S.s08 = () => { C = LIGHT; under([[.3, 'Bangla, in English letters', 'message-circle'], ['request', 'Turned into a typed request', 'cpu'], ['own', 'Only their own order', 'user'], ['cent', 'About 1 second. $0.0001', 'zap', C.wait]]); };
+S.s10 = () => { C = LIGHT; under([[.3, 'A torn saree', 'message-circle'], ['photo', 'Policy asks for a photo', 'image'], ['advice', 'The photo check only advises', 'eye', C.wait], ['limit', 'Above the limit: a person decides', 'user']]); };
+S.s11 = () => { C = LIGHT; under([[.3, 'Everything on one card', 'eye'], ['why', 'Why it needs a person', 'triangle-alert', C.wait], ['click', 'Approved once, paid once', 'check'], ['decided', 'Who decided what, and when', 'file-text']]); };
+S.s12 = () => { C = LIGHT; under([[.3, 'Another shop’s order?', 'search', C.wait], ['identical', 'Exists or not: the same answer', 'shield-check'], ['leak', 'No leak', 'lock'], [q('button', -2.6), '“I am the manager…”', 'triangle-alert', C.stop], ['button', 'Nothing to press', 'ban', C.stop]]); };
+S.s13 = () => { C = LIGHT; under([[.3, 'Spoken Bangla', 'mic'], ['checks', 'Same path, same checks', 'shield-check']]); };
+S.s15 = () => { C = LIGHT; under([[.3, 'The provider lost its records', 'triangle-alert', C.wait], ['stops', 'So it stops, and asks', 'hand', C.stop]]); };
+S.s16 = () => { C = LIGHT; under([[.3, 'Live, shop by shop', 'gauge'], ['Cost', 'Cost per message', 'banknote'], ['Speed', 'Speed of replies', 'zap'], ['stuck', 'Anything stuck', 'triangle-alert', C.wait]]); };
 
 S.s09 = () => { C = LIGHT; ground(LIGHT);
   const st = [['Stored', 'package', 'Stored once'], ['order', 'list-ordered', 'Put in order'], ['read', 'cpu', 'Read'], ['policy', 'scale', 'Checked'], ['transaction', 'database', 'Written']], gap = 900, X = i => 960 + i * gap;
@@ -54,7 +54,7 @@ S.s14 = () => { const ask = T >= q('provider', -1.6); C = DARK;
       }); });
     if (hit > 0) { g.fillStyle = rgba(C.stop, .22 * hit); g.fillRect(0, 0, W, H); for (let i = 0; i < 6; i++) { g.fillStyle = rgba(i % 2 ? C.go : C.stop, .35 * hit); g.fillRect(rnd(i + Math.floor(T * 40)) * W * .6, rnd(i * 7 + Math.floor(T * 40)) * H, W * .4 * rnd(i + 3), 8 + 20 * rnd(i)); } }
     return; }
-  C = LIGHT; ground(LIGHT, { dots: false }); under([[q('provider', -1.5), 'No guessing', 'ban', C.wait], ['provider', '“Did this one go through?”', 'search'], [q('once', -1.9), 'Killed twice. Every refund paid once.', 'check']]);
+  C = LIGHT; under([[q('provider', -1.5), 'No guessing', 'ban', C.wait], ['provider', '“Did this one go through?”', 'search'], [q('once', -1.9), 'Killed twice. Every refund paid once.', 'check']]);
 };
 
 S.s17 = () => { C = LIGHT; ground(LIGHT);
